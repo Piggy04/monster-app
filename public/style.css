@@ -1763,3 +1763,7 @@ body.con-sidebar { padding-left: var(--sidebar-w); }
 .anno-segnale .anno-grande { color: var(--signal); }
 .anno-barra { display: block; height: 8px; border-radius: var(--r-pill); background: rgba(255,255,255,.15); margin: .4rem 0 .5rem; overflow: hidden; }
 .anno-barra span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+
+/* Funzioni solo per Beta tester e Admin: <div data-solo-beta>…</div> */
+[data-solo-beta] { display: none !important; }
+.utente-beta [data-solo-beta]:not([hidden]) { display: revert !important; }
