@@ -1549,3 +1549,31 @@ body.con-sidebar { padding-left: var(--sidebar-w); }
     scroll-behavior: auto !important;
   }
 }
+
+/* ----- App installabile (PWA) ----- */
+[data-installa][hidden] { display: none !important; }
+.sidebar-footer { flex-wrap: wrap; }
+.nav-installa { order: -1; flex-basis: 100%; border: 1px solid var(--rail-hover); }
+
+.installa-login {
+  width: 100%;
+  margin-top: 1.25rem;
+  padding: .75rem 1rem;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--accent);
+  font-family: var(--font);
+  font-weight: 600;
+  font-size: .9375rem;
+  cursor: pointer;
+}
+.installa-login:hover { background: var(--accent-soft); }
+
+.installa-ios ol { margin: 0 0 1rem 1.25rem; display: grid; gap: .75rem; line-height: 1.5; }
+.installa-ios .aiuto { color: var(--ink-soft); font-size: .875rem; }
+.icona-condividi {
+  width: 18px; height: 18px; vertical-align: -3px;
+  fill: none; stroke: var(--accent); stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}

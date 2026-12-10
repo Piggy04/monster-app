@@ -151,8 +151,8 @@ async function inviaNotifica(utenteId, titolo, corpo, tipo) {
   const payload = JSON.stringify({
     title: titolo,
     body: corpo,
-    icon: '/logo.png',
-    badge: '/favicon.png',
+    icon: '/icons/icon-192.png',
+    badge: '/icons/badge-96.png',
     data: { tipo }
   });
 

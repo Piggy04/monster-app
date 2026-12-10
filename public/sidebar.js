@@ -66,6 +66,7 @@
       <div class="theme-picker" role="group" aria-label="Tema">
         ${TEMI.map(t => `<button type="button" class="theme-btn ${t.id}${t.id === temaAttivo ? ' active' : ''}" onclick="cambiaTema('${t.id}')" title="${t.nome}" aria-label="Tema ${t.nome}"></button>`).join('')}
       </div>
+      <button type="button" class="nav-esci nav-installa" data-installa hidden><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3M10 18h4"/></svg><span>Installa app</span></button>
       <button type="button" class="nav-esci" onclick="esciDallAccount()">${icona('esci')}<span>Esci</span></button>
     </div>`;
 
