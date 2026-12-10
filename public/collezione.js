@@ -76,7 +76,7 @@ async function caricaCollezione() {
         console.log('📦 Caricamento da cache (istantaneo)');
         datiCollezione = JSON.parse(cachedData);
         inizializzaFiltri(datiCollezione);
-        mostraCollezione(datiCollezione);
+        applicaFiltri();
         return;
       } else {
         console.log('⏰ Cache scaduta, ricarico...');
@@ -96,7 +96,7 @@ async function caricaCollezione() {
     console.log('Dati salvati in cache');
     
     inizializzaFiltri(datiCollezione);
-    mostraCollezione(datiCollezione);
+    applicaFiltri();
   } catch (errore) {
     console.error('Errore:', errore);
     const container = document.getElementById('collezioneContainer');
@@ -115,7 +115,12 @@ function inizializzaFiltri(categorie) {
   if (!container) return;
   
   // Striscia scorrevole: "Tutte" oppure una sola categoria alla volta
-  const scelta = container.querySelector('input:checked')?.value || '';
+  // Riprende la categoria scelta l'ultima volta, se esiste ancora
+  let scelta = container.querySelector('input:checked')?.value ?? localStorage.getItem('filtro-categoria') ?? '';
+  if (!categorie.some(c => c._id === scelta)) scelta = '';
+  const statoSalvato = localStorage.getItem('filtro-stato');
+  const selStato = document.getElementById('filtroStato');
+  if (selStato && statoSalvato !== null && [...selStato.options].some(o => o.value === statoSalvato)) selStato.value = statoSalvato;
   container.innerHTML = '';
   [{ _id: '', nome: 'Tutte' }, ...categorie].forEach(categoria => {
     const div = document.createElement('div');
@@ -135,6 +140,8 @@ function applicaFiltri() {
   const filtroStato = document.getElementById('filtroStato').value;
   
   const categoriaScelta = document.querySelector('#categorieCheckboxes input:checked')?.value || '';
+  localStorage.setItem('filtro-categoria', categoriaScelta);
+  localStorage.setItem('filtro-stato', filtroStato);
   
   const datiFiltrati = JSON.parse(JSON.stringify(datiCollezione));
   
@@ -428,8 +435,20 @@ function chiudiModalImmagine() {
 }
 
 document.addEventListener('keydown', (e) => {
+  const ricerca = document.getElementById('ricercaInput');
   if (e.key === 'Escape') {
     chiudiModalImmagine();
+    // Esc nella ricerca la svuota
+    if (ricerca && document.activeElement === ricerca && ricerca.value) {
+      ricerca.value = '';
+      applicaFiltri();
+    }
+  }
+  // "/" da qualsiasi punto porta il cursore nella ricerca
+  const inCampo = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
+  if (e.key === '/' && !inCampo && ricerca) {
+    e.preventDefault();
+    ricerca.focus();
   }
 });
 
