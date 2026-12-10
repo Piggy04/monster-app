@@ -1719,3 +1719,20 @@ body.con-sidebar { padding-left: var(--sidebar-w); }
   #categorieCheckboxes { flex-basis: 100%; }
   .scroll-to-top { bottom: calc(1rem + env(safe-area-inset-bottom)); }
 }
+
+/* Collezione amico: lattine che lui ha e a te mancano */
+.badge-ti-manca {
+  position: absolute;
+  top: .25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: .15rem .55rem;
+  border-radius: var(--r-pill);
+  background: var(--signal);
+  color: #fff;
+  font-size: .72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(var(--shadow-ink), .25);
+}
