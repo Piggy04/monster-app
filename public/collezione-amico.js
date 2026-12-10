@@ -55,6 +55,18 @@ async function mostraCollezioneAmico() {
       return;
     }
 
+    // Le varianti che possiedi tu (dalla cache della tua collezione), per segnare
+    // quelle che l'amico ha e a te mancano
+    const mie = new Set();
+    let hoCache = false;
+    try {
+      const cache = JSON.parse(localStorage.getItem('collezione-cache') || 'null');
+      if (Array.isArray(cache)) {
+        hoCache = true;
+        cache.forEach(c => c.lattine.forEach(l => l.varianti.forEach(v => { if (v.posseduta) mie.add(v._id); })));
+      }
+    } catch (e) { /* cache illeggibile: niente confronto */ }
+
     // Stessi scaffali della tua collezione, ma in sola lettura
     container.innerHTML = collezione.map(categoria => {
       let possedute = 0;
@@ -70,8 +82,10 @@ async function mostraCollezioneAmico() {
           const img = src
             ? `<img src="${escapeHtml(src)}" alt="" class="variante-img" loading="lazy">`
             : '<div class="variante-img-placeholder" aria-hidden="true"></div>';
+          const tiManca = hoCache && variante.posseduta && !mie.has(variante._id);
           return `
-            <div class="variante ${variante.posseduta ? 'variante-posseduta' : ''}">
+            <div class="variante ${variante.posseduta ? 'variante-posseduta' : ''} ${tiManca ? 'variante-ti-manca' : ''}">
+              ${tiManca ? '<span class="badge-ti-manca">Ti manca</span>' : ''}
               <div class="variante-immagine">${img}</div>
               <div class="variante-nome">${escapeHtml(variante.nome)}</div>
               <div class="variante-stato-amico">${variante.posseduta ? 'Ce l\'ha' : 'Gli manca'}</div>
@@ -94,6 +108,7 @@ async function mostraCollezioneAmico() {
             <h2>${escapeHtml(categoria.nome)}</h2>
             <span class="categoria-count">${possedute} di ${totali}</span>
           </div>
+          <div class="categoria-barra" aria-hidden="true"><span style="width:${totali ? Math.round(possedute / totali * 100) : 0}%"></span></div>
           <div class="categoria-content">${htmlLattine}</div>
         </section>`;
     }).join('');
