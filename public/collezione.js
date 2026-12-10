@@ -576,3 +576,23 @@ function pescaMancante() {
   const nomeVar = scelta.querySelector('.variante-nome')?.textContent || '';
   mostraToast(`Prossima caccia: ${nomeLat} · ${nomeVar} 🎯`);
 }
+
+// BETA: lista dei desideri, le varianti che ti mancano pronte da mandare ad amici o negozi
+async function condividiMancanti() {
+  const righe = [];
+  datiCollezione.forEach(c => {
+    const voci = [];
+    c.lattine.forEach(l => l.varianti.forEach(v => { if (!v.posseduta) voci.push(`- ${l.nome} · ${v.nome}`); }));
+    if (voci.length) righe.push(`${c.nome}`, ...voci, '');
+  });
+  if (!righe.length) { mostraToast('Non ti manca niente: collezione completa! 🏆', 'festa'); return; }
+  const testo = `Le Monster che mi mancano (SW Archive):\n\n${righe.join('\n')}`;
+  try {
+    if (navigator.share) { await navigator.share({ title: 'La mia lista dei desideri', text: testo }); return; }
+    await navigator.clipboard.writeText(testo);
+    mostraToast('Lista copiata: incollala dove vuoi 📋');
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    mostraToast('Non riesco a copiare la lista', 'errore');
+  }
+}
