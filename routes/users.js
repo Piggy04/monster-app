@@ -3,6 +3,8 @@ const router = express.Router();
 const adminAuth = require('../middleware/adminAuth');
 const auth = require('../middleware/auth');
 const User = require('../models/User');
+const { idValido } = require('../lib/validazione');
+const { eliminaUtenteEDati } = require('../lib/eliminaUtente');
 
 // ===== ROUTE PUBBLICHE (AUTH) =====
 
@@ -33,7 +35,7 @@ router.put('/avatar', auth, async (req, res) => {
   try {
     const { avatarUrl } = req.body;
     
-    if (!avatarUrl || !avatarUrl.startsWith('https://')) {
+    if (typeof avatarUrl !== 'string' || avatarUrl.length > 2048 || !/^https:\/\/[^\s"'<>]+$/.test(avatarUrl)) {
       return res.status(400).json({ errore: 'URL avatar non valido' });
     }
     
@@ -50,28 +52,6 @@ router.put('/avatar', auth, async (req, res) => {
   } catch (errore) {
     console.error('Errore aggiornamento avatar:', errore);
     res.status(500).json({ errore: 'Errore aggiornamento avatar' });
-  }
-});
-
-// PUT aggiorna tema utente (tutti gli utenti per se stessi)
-router.put('/me/tema', auth, async (req, res) => {
-  try {
-    const { tema } = req.body;
-    
-    if (!['light', 'dark', 'green', 'purple'].includes(tema)) {
-      return res.status(400).json({ errore: 'Tema non valido' });
-    }
-    
-    const utente = await User.findByIdAndUpdate(
-      req.user.id,
-      { tema },
-      { new: true }
-    ).select('-password');
-    
-    res.json(utente);
-  } catch (errore) {
-    console.error('Errore aggiornamento tema:', errore);
-    res.status(500).json({ errore: 'Errore aggiornamento tema' });
   }
 });
 
@@ -138,6 +118,15 @@ router.put('/:id/ruolo', adminAuth, async (req, res) => {
     if (!['user', 'beta', 'admin'].includes(ruolo)) {
       return res.status(400).json({ errore: 'Ruolo non valido' });
     }
+
+    if (!idValido(req.params.id)) {
+      return res.status(404).json({ errore: 'Utente non trovato' });
+    }
+
+    // Evita che un admin si tolga i permessi da solo per errore
+    if (req.params.id === req.user.id && ruolo !== 'admin') {
+      return res.status(400).json({ errore: 'Non puoi rimuovere il ruolo admin a te stesso' });
+    }
     
     const user = await User.findByIdAndUpdate(
       req.params.id,
@@ -159,7 +148,13 @@ router.put('/:id/ruolo', adminAuth, async (req, res) => {
 // DELETE elimina utente (solo admin)
 router.delete('/:id', adminAuth, async (req, res) => {
   try {
-    const utente = await User.findByIdAndDelete(req.params.id);
+    if (!idValido(req.params.id)) {
+      return res.status(404).json({ errore: 'Utente non trovato' });
+    }
+    if (req.params.id === req.user.id) {
+      return res.status(400).json({ errore: 'Per eliminare il tuo account usa la pagina Profilo' });
+    }
+    const utente = await eliminaUtenteEDati(req.params.id);
     if (!utente) {
       return res.status(404).json({ errore: 'Utente non trovato' });
     }

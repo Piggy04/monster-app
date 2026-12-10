@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let badgeHtml = '';
     if (ruolo === 'admin') badgeHtml = '<span class="role-badge role-admin">ADMIN</span>';
     else if (ruolo === 'beta') badgeHtml = '<span class="role-badge role-beta">BETA TESTER</span>';
-    nomeElement.innerHTML = `Ciao, ${username}! ${badgeHtml}`;
+    nomeElement.innerHTML = `Ciao, ${escapeHtml(username)}! ${badgeHtml}`;
   }
 
   // ADMIN LINKS
@@ -145,7 +145,7 @@ function inizializzaFiltri(categorie) {
         checked
         onchange="applicaFiltri()"
       >
-      <label for="cat_${categoria._id}">${categoria.nome}</label>
+      <label for="cat_${categoria._id}">${escapeHtml(categoria.nome)}</label>
     `;
     container.appendChild(div);
   });
@@ -252,14 +252,14 @@ function mostraCollezione(dati) {
         const classPosseduta = variante.posseduta ? 'variante-posseduta' : '';
         
         const imgHtml = variante.immagine ? 
-  `<img src="${variante.immagine}" alt="${variante.nome}" class="variante-img" onclick="apriModalImmagine('${variante.immagine}')">` : 
+  `<img src="${escapeHtml(urlSicuro(variante.immagine))}" alt="${escapeHtml(variante.nome)}" class="variante-img" onclick="apriModalImmagine(${jsArg(urlSicuro(variante.immagine))})">` : 
   '<div class="variante-img-placeholder">📷</div>';
 
 
 htmlVarianti += `
   <div class="variante ${classPosseduta}" data-id="${variante._id}">
     <!-- NOME IN ALTO -->
-    <div class="variante-nome">${variante.nome}</div>
+    <div class="variante-nome">${escapeHtml(variante.nome)}</div>
     
     <!-- IMMAGINE CENTRATA -->
     <div class="variante-immagine">
@@ -290,7 +290,7 @@ htmlVarianti += `
 
             htmlLattine += `
         <div class="lattina">
-          <h3>${lattina.nome}</h3>
+          <h3>${escapeHtml(lattina.nome)}</h3>
           <div class="varianti-shelf-wrapper">
             <div class="varianti-shelf">
               ${htmlVarianti}
@@ -305,7 +305,7 @@ htmlVarianti += `
       <div class="categoria-header" onclick="toggleCategoria('${categoria._id}')">
         <h2>
           <span class="toggle-icon" id="icon-${categoria._id}">▼</span>
-          ${categoria.nome}
+          ${escapeHtml(categoria.nome)}
         </h2>
         <span class="categoria-count">${categoria.lattine.length} lattine</span>
       </div>

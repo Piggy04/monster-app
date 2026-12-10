@@ -34,18 +34,18 @@ async function mostraCollezioneAmico() {
 
   try {
     const [collezione, statistiche] = await Promise.all([
-      fetch(`${API_URL}/collezione/amico/${amicoId}`, {
+      fetch(`${API_URL}/collezione/amico/${encodeURIComponent(amicoId)}`, {
         headers: { 'Authorization': `Bearer ${token}` }
-      }).then(r => r.json()),
-      fetch(`${API_URL}/statistiche/${amicoId}`, {
+      }).then(leggiRisposta),
+      fetch(`${API_URL}/statistiche/${encodeURIComponent(amicoId)}`, {
         headers: { 'Authorization': `Bearer ${token}` }
-      }).then(r => r.json())
+      }).then(leggiRisposta)
     ]);
 
     document.getElementById('nomeAmico').textContent = amicoUsername;
 
     document.querySelectorAll('.stat-card-amico')[0].querySelector('.stat-value').textContent = statistiche.mostriPosseduti;
-    document.querySelectorAll('.stat-card-amico')[1].querySelector('.stat-value').textContent = statistiche.variantiPosseduti;
+    document.querySelectorAll('.stat-card-amico')[1].querySelector('.stat-value').textContent = statistiche.variantiPossedute;
     document.querySelectorAll('.stat-card-amico')[2].querySelector('.stat-value').textContent = statistiche.percentuale + '%';
 
     const container = document.getElementById('collezioneAmicoContainer');
@@ -68,7 +68,7 @@ async function mostraCollezioneAmico() {
         
         lattina.varianti.forEach(variante => {
           const imgHtml = variante.immagine ? 
-            `<img src="${variante.immagine}" alt="${variante.nome}" class="variante-img">` : 
+            `<img src="${escapeHtml(urlSicuro(variante.immagine))}" alt="${escapeHtml(variante.nome)}" class="variante-img">` : 
             '';
           
           const checkIcon = variante.posseduta ? '✓' : '✕';
@@ -77,7 +77,7 @@ async function mostraCollezioneAmico() {
           htmlVarianti += `
             <div class="variante ${checkClass}">
               <span class="check-icon">${checkIcon}</span>
-              <label>${variante.nome}</label>
+              <label>${escapeHtml(variante.nome)}</label>
               ${imgHtml}
             </div>
           `;
@@ -85,14 +85,14 @@ async function mostraCollezioneAmico() {
         
         htmlLattine += `
           <div class="lattina">
-            <h3>${lattina.nome}</h3>
+            <h3>${escapeHtml(lattina.nome)}</h3>
             ${htmlVarianti}
           </div>
         `;
       });
       
       divCategoria.innerHTML = `
-        <h2>${categoria.nome}</h2>
+        <h2>${escapeHtml(categoria.nome)}</h2>
         ${htmlLattine}
       `;
       
@@ -100,7 +100,7 @@ async function mostraCollezioneAmico() {
     });
   } catch (err) {
     console.error('Errore caricamento:', err);
-    alert('Errore nel caricamento della collezione');
+    alert(err.message || 'Errore nel caricamento della collezione');
   }
 }
 
@@ -108,4 +108,11 @@ async function mostraCollezioneAmico() {
 if (['admin', 'beta'].includes(utente?.ruolo)) {
   document.getElementById('linkBevute').style.display = 'block';
   document.getElementById('linkAdmin').style.display = 'block';
+}
+
+// Restituisce il JSON della risposta o lancia un errore con il messaggio del server
+async function leggiRisposta(res) {
+  const dati = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(dati.errore || `Errore ${res.status}`);
+  return dati;
 }

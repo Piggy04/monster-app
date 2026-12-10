@@ -17,6 +17,11 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  // Usato per invalidare i token emessi prima di un cambio password
+  passwordChangedAt: {
+    type: Date,
+    default: null
+  },
   ruolo: {
     type: String,
     enum: ['user', 'beta', 'admin'],
@@ -32,7 +37,6 @@ const userSchema = new mongoose.Schema({
     default: 'light'
   },
 
-  // ⬇️ AGGIUNGI SOLO QUESTO CAMPO
   lastSeen: {
     type: Date,
     default: Date.now
@@ -54,7 +58,6 @@ const userSchema = new mongoose.Schema({
     }
   ],
   
-  // ✅ NUOVO CAMPO: bevute personali
   bevute: [{
     variante_id: {
       type: mongoose.Schema.Types.ObjectId,
@@ -76,6 +79,7 @@ const userSchema = new mongoose.Schema({
 userSchema.pre('save', async function(next) {
   if (!this.isModified('password')) return next();
   this.password = await bcrypt.hash(this.password, 10);
+  if (!this.isNew) this.passwordChangedAt = new Date();
   next();
 });
 

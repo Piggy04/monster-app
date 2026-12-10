@@ -84,7 +84,7 @@ function mostraLog(log) {
       <div class="log-item">
         <div class="log-icon">${icona}</div>
         <div class="log-content">
-          <p class="log-descrizione">${item.descrizione}</p>
+          <p class="log-descrizione">${escapeHtml(item.descrizione)}</p>
           <div class="log-meta">
             <span class="log-data">${giorno}</span>
             <span class="log-ora">${ora}</span>

@@ -1,5 +1,3 @@
-console.log('ADMIN.JS LOADED');
-
 const token = localStorage.getItem('token');
 const ruolo = localStorage.getItem('ruolo');
 
@@ -8,14 +6,6 @@ if (!token) window.location.href = 'index.html';
 let categorie = [];
 let datiGestioneOriginali = [];
 
-function escapeHtml(str) {
-  return (str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
 
 function mostraTab(tab) {
   document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
@@ -87,7 +77,7 @@ async function caricaGestione() {
     mostraGestione(datiFlat);
   } catch (e) {
     console.error('Errore:', e);
-    container.innerHTML = '<p class="no-results">❌ ' + e.message + '</p>';
+    container.innerHTML = '<p class="no-results">❌ ' + escapeHtml(e.message) + '</p>';
   }
 }
 
@@ -161,11 +151,11 @@ function mostraGestione(dati) {
     html += '<div class="gestione-title">';
     html += '<span class="tipo-icon">' + icona + '</span>';
     html += '<h4>' + escapeHtml(item.nome) + '</h4>';
-    html += '<span class="ordine-badge">ord: ' + (item.ordine || 0) + '</span>';
+    html += '<span class="ordine-badge">ord: ' + (Number(item.ordine) || 0) + '</span>';
     html += '</div>';
     html += '<div class="gestione-actions">';
-    html += '<button class="btn-edit btn-icon" onclick="modificaItem(\'' + item._id + '\', \'' + escapeHtml(item.nome).replace(/'/g, "\\'") + '\', ' + (item.ordine || 0) + ', \'' + item.tipo + '\')" title="Modifica">✏️</button>';
-    html += '<button class="btn-delete btn-icon" onclick="eliminaItem(\'' + item._id + '\', \'' + item.tipo + '\')" title="Elimina">🗑️</button>';
+    html += '<button class="btn-edit btn-icon" onclick="modificaItem(' + jsArg(item._id) + ', ' + jsArg(item.nome) + ', ' + (Number(item.ordine) || 0) + ', ' + jsArg(item.tipo) + ')" title="Modifica">✏️</button>';
+    html += '<button class="btn-delete btn-icon" onclick="eliminaItem(' + jsArg(item._id) + ', ' + jsArg(item.tipo) + ')" title="Elimina">🗑️</button>';
     html += '</div>';
     html += '</div>';
 
@@ -373,17 +363,17 @@ async function caricaCategorie() {
 
     if (sel1) {
       sel1.innerHTML = '<option value="">Seleziona categoria</option>';
-      categorie.forEach(c => sel1.innerHTML += '<option value="' + c._id + '">' + c.nome + '</option>');
+      categorie.forEach(c => sel1.innerHTML += '<option value="' + escapeHtml(c._id) + '">' + escapeHtml(c.nome) + '</option>');
     }
 
     if (sel2) {
       sel2.innerHTML = '<option value="">Seleziona categoria</option>';
-      categorie.forEach(c => sel2.innerHTML += '<option value="' + c._id + '">' + c.nome + '</option>');
+      categorie.forEach(c => sel2.innerHTML += '<option value="' + escapeHtml(c._id) + '">' + escapeHtml(c.nome) + '</option>');
     }
 
     if (selCategoriaModifica) {
       selCategoriaModifica.innerHTML = '<option value="">Seleziona categoria</option>';
-      categorie.forEach(c => selCategoriaModifica.innerHTML += '<option value="' + c._id + '">' + c.nome + '</option>');
+      categorie.forEach(c => selCategoriaModifica.innerHTML += '<option value="' + escapeHtml(c._id) + '">' + escapeHtml(c.nome) + '</option>');
     }
   } catch (e) {
     console.error(e);
@@ -403,7 +393,7 @@ function caricaLattineVariante() {
   sel.innerHTML = '<option value="">Seleziona lattina</option>';
 
   if (cat && cat.lattine) {
-    cat.lattine.forEach(l => sel.innerHTML += '<option value="' + l._id + '">' + l.nome + '</option>');
+    cat.lattine.forEach(l => sel.innerHTML += '<option value="' + escapeHtml(l._id) + '">' + escapeHtml(l.nome) + '</option>');
   }
 }
 
@@ -423,7 +413,7 @@ async function caricaLattineModificaVariante() {
   tree.forEach(cat => {
     if (cat._id === catId) {
       cat.lattine.forEach(l => {
-        sel.innerHTML += '<option value="' + l._id + '">' + l.nome + '</option>';
+        sel.innerHTML += '<option value="' + escapeHtml(l._id) + '">' + escapeHtml(l.nome) + '</option>';
       });
     }
   });

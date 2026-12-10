@@ -114,11 +114,11 @@ function mostraLogAdmin(log) {
         <div class="log-icon">${icona}</div>
         <div class="log-content">
           <div class="log-user">
-            <strong>${utenteNome}</strong>
+            <strong>${escapeHtml(utenteNome)}</strong>
           </div>
-          <p class="log-descrizione">${item.descrizione}</p>
+          <p class="log-descrizione">${escapeHtml(item.descrizione)}</p>
           <div class="log-meta">
-            <span class="log-tipo">${item.tipo}</span>
+            <span class="log-tipo">${escapeHtml(item.tipo)}</span>
             <span class="log-data">${giorno}</span>
             <span class="log-ora">${ora}</span>
           </div>

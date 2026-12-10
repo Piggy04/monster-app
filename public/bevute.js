@@ -77,7 +77,7 @@ async function caricaBevute() {
   } catch (e) {
     console.error('❌ Errore caricamento bevute:', e);
     document.getElementById('bevuteContainer').innerHTML = 
-      `<p class="no-results">❌ Errore: ${e.message}</p>`;
+      `<p class="no-results">❌ Errore: ${escapeHtml(e.message)}</p>`;
   }
 }
 
@@ -221,34 +221,34 @@ function mostraBevute(bevute) {
     
     html += `
       <div class="bevuta-card">
-        <div class="bevuta-nome">${nomeCompleto}</div>
+        <div class="bevuta-nome">${escapeHtml(nomeCompleto)}</div>
         
         <div class="bevuta-immagine">
-          <img src="${item.immagine}" class="bevuta-foto" alt="${nomeCompleto}" onclick="apriModalImmagine('${item.immagine}')">
+          <img src="${escapeHtml(urlSicuro(item.immagine))}" class="bevuta-foto" alt="${escapeHtml(nomeCompleto)}" onclick="apriModalImmagine(${jsArg(urlSicuro(item.immagine))})">
         </div>
         
-        <div class="conteggio-badge">🍺 x${item.conteggio}</div>
+        <div class="conteggio-badge">🍺 x${Number(item.conteggio) || 0}</div>
         
         <div class="bevuta-info">
           <div class="info-row">
             <span>📅 ${dataStr}</span>
-            <span>🕐 ${oraStr}</span>
+            <span>🕐 ${escapeHtml(oraStr)}</span>
           </div>
           
           ${item.caffeina || item.calorie || item.zuccheri ? `
             <div class="info-nutrizionale">
-              ${item.caffeina ? `<span>⚡ ${item.caffeina}mg</span>` : ''}
-              ${item.calorie ? `<span>🔥 ${item.calorie}kcal</span>` : ''}
-              ${item.zuccheri ? `<span>🍬 ${item.zuccheri}g</span>` : ''}
+              ${item.caffeina ? `<span>⚡ ${Number(item.caffeina) || 0}mg</span>` : ''}
+              ${item.calorie ? `<span>🔥 ${Number(item.calorie) || 0}kcal</span>` : ''}
+              ${item.zuccheri ? `<span>🍬 ${Number(item.zuccheri) || 0}g</span>` : ''}
             </div>
           ` : ''}
           
-          ${item.note ? `<div class="bevuta-note">📝 ${item.note}</div>` : ''}
+          ${item.note ? `<div class="bevuta-note">📝 ${escapeHtml(item.note)}</div>` : ''}
         </div>
         
         <div class="bevuta-azioni">
-          <button class="btn-primary btn-mini" onclick="incrementaBevuta('${item.varianteId}')" title="Aggiungi un'altra">➕</button>
-          <button class="btn-danger btn-mini" onclick="decrementaBevuta('${item.bevuteIds[item.bevuteIds.length - 1]}')" title="Rimuovi ultima">➖</button>
+          <button class="btn-primary btn-mini" onclick="incrementaBevuta(${jsArg(item.varianteId)})" title="Aggiungi un'altra">➕</button>
+          <button class="btn-danger btn-mini" onclick="decrementaBevuta(${jsArg(item.bevuteIds[item.bevuteIds.length - 1])})" title="Rimuovi ultima">➖</button>
         </div>
       </div>
     `;
@@ -395,8 +395,8 @@ function filtraVarianti() {
     const nomeVariante = v.nome || 'Sconosciuta';
     
     return `
-      <div class="risultato-item" onclick="selezionaVariante('${v._id}', '${nomeVariante.replace(/'/g, "\\'")}', '${nomeLattina.replace(/'/g, "\\'")}')">
-        <strong>${nomeLattina}</strong> - ${nomeVariante}
+      <div class="risultato-item" onclick="selezionaVariante(${jsArg(v._id)}, ${jsArg(nomeVariante)}, ${jsArg(nomeLattina)})">
+        <strong>${escapeHtml(nomeLattina)}</strong> - ${escapeHtml(nomeVariante)}
       </div>
     `;
   }).join('');

@@ -1,5 +1,4 @@
-// utils.js
-const API_URL = 'https://monster-app-ocdj.onrender.com/api';
+// utils.js (API_URL è definito in config.js)
 
 async function mostraLinkAdmin() {
   try {

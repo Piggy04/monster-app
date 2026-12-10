@@ -1,17 +1,26 @@
 const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
-const betaAuth = require('../middleware/betaAuth'); // ← AGGIUNGI QUESTO
+const betaAuth = require('../middleware/betaAuth');
+const adminAuth = require('../middleware/adminAuth');
+const { idValido } = require('../lib/validazione');
+
+// Converte il parametro "limite" in un numero tra 1 e max
+function leggiLimite(valore, predefinito, max) {
+  const n = parseInt(valore, 10);
+  if (!Number.isFinite(n) || n < 1) return predefinito;
+  return Math.min(n, max);
+}
 const Log = require('../models/Log');
 
 // GET - Ultimi log dell'utente (SOLO BETA/ADMIN)
-router.get('/', betaAuth, async (req, res) => {  // ← CAMBIATO DA auth A betaAuth
+router.get('/', betaAuth, async (req, res) => {
   try {
-    const limite = req.query.limite || 50;
+    const limite = leggiLimite(req.query.limite, 50, 200);
     
     const log = await Log.find({ utente_id: req.user.id })
       .sort({ timestamp: -1 })
-      .limit(parseInt(limite));
+      .limit(limite);
     
     res.json(log);
   } catch (errore) {
@@ -21,9 +30,13 @@ router.get('/', betaAuth, async (req, res) => {  // ← CAMBIATO DA auth A betaA
 });
 
 // POST - Crea nuovo log (interno, chiamato da altre route)
-router.post('/crea', auth, async (req, res) => {  // ← QUESTO RESTA auth
+router.post('/crea', auth, async (req, res) => {
   try {
     const { azione, tipo, descrizione, dettagli } = req.body;
+
+    if (typeof descrizione !== 'string' || descrizione.length > 300) {
+      return res.status(400).json({ errore: 'Descrizione non valida' });
+    }
     
     const log = new Log({
       utente_id: req.user.id,
@@ -42,7 +55,7 @@ router.post('/crea', auth, async (req, res) => {  // ← QUESTO RESTA auth
 });
 
 // GET - Conta log non letti (SOLO BETA/ADMIN)
-router.get('/non-letti', betaAuth, async (req, res) => {  // ← CAMBIATO DA auth A betaAuth
+router.get('/non-letti', betaAuth, async (req, res) => {
   try {
     const ultimoAccesso = req.user.ultimoAccesso || new Date(0);
     
@@ -58,23 +71,23 @@ router.get('/non-letti', betaAuth, async (req, res) => {  // ← CAMBIATO DA aut
   }
 });
 
-const adminAuth = require('../middleware/adminAuth'); // ← Aggiungi import in cima
 
 // GET - Log di tutti gli utenti (SOLO ADMIN)
 router.get('/admin/tutti', adminAuth, async (req, res) => {
   try {
-    const limite = req.query.limite || 100;
+    const limite = leggiLimite(req.query.limite, 100, 500);
     const userId = req.query.userId; // Opzionale: filtra per utente specifico
     
     let query = {};
     if (userId) {
+      if (!idValido(userId)) return res.json([]);
       query.utente_id = userId;
     }
     
     const log = await Log.find(query)
       .populate('utente_id', 'username email')
       .sort({ timestamp: -1 })
-      .limit(parseInt(limite));
+      .limit(limite);
     
     res.json(log);
   } catch (errore) {

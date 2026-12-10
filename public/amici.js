@@ -44,18 +44,18 @@ async function caricaAmici() {
     container.innerHTML = amici.map(amico => `
       <div class="amico-card">
         <div style="display:flex;align-items:center;gap:15px;">
-          <img src="${amico.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(amico.username)}&size=50&background=2c3e50&color=fff`}" 
-               alt="${amico.username}" 
+          <img src="${escapeHtml(avatarDi(amico))}" 
+               alt="${escapeHtml(amico.username)}" 
                style="width:50px;height:50px;border-radius:50%;object-fit:cover;border:3px solid var(--border-color);"
-               onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent('${amico.username}')}&size=50&background=2c3e50&color=fff'">
+               onerror="this.onerror=null;this.src=${jsArg(avatarPredefinito(amico.username))}">
           <div>
-            <h4 style="margin:0;font-size:18px;">${amico.username}</h4>
+            <h4 style="margin:0;font-size:18px;">${escapeHtml(amico.username)}</h4>
             <small style="color:var(--text-secondary);">Collezionista</small>
           </div>
         </div>
         <div class="btn-group">
-          <button class="btn-view" onclick="visualizzaCollezione('${amico._id}','${amico.username}')">👁️ Visualizza</button>
-          <button class="btn-delete btn-mini" onclick="rimuoviAmico('${amico._id}','${amico.username}')">🗑️ Rimuovi</button>
+          <button class="btn-view" onclick="visualizzaCollezione(${jsArg(amico._id)},${jsArg(amico.username)})">👁️ Visualizza</button>
+          <button class="btn-delete btn-mini" onclick="rimuoviAmico(${jsArg(amico._id)},${jsArg(amico.username)})">🗑️ Rimuovi</button>
         </div>
       </div>
     `).join('');
@@ -76,11 +76,11 @@ async function cercaUtenti() {
     container.innerHTML = utenti.map(u => `
       <div class="amico-card">
         <div style="display:flex;align-items:center;gap:15px;">
-          <img src="${u.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.username)}&size=50&background=2c3e50&color=fff`}" 
+          <img src="${escapeHtml(avatarDi(u))}" alt=""
                style="width:50px;height:50px;border-radius:50%;object-fit:cover;border:3px solid var(--border-color);">
-          <div><h4 style="margin:0;">${u.username}</h4></div>
+          <div><h4 style="margin:0;">${escapeHtml(u.username)}</h4></div>
         </div>
-        <button class="btn-add-friend" onclick="inviarichiesta('${u._id}')">➕ Aggiungi</button>
+        <button class="btn-add-friend" onclick="inviarichiesta(${jsArg(u._id)})">➕ Aggiungi</button>
       </div>
     `).join('') || '<p style="text-align:center;color:var(--text-secondary);">Nessun utente trovato</p>';
   } catch(e) {}
@@ -95,18 +95,18 @@ async function caricaRichieste() {
     
     document.getElementById('richiesteRicevute').innerHTML = ricevute.map(r=>`
       <div class="amico-card">
-        <div>${r.mittente_id.username}</div>
+        <div>${escapeHtml(r.mittente_id?.username)}</div>
         <div class="btn-group">
-          <button class="btn-mini btn-accept" onclick="accettarichiesta('${r._id}')">✓</button>
-          <button class="btn-mini btn-reject" onclick="rifiutarichiesta('${r._id}')">✕</button>
+          <button class="btn-mini btn-accept" onclick="accettarichiesta(${jsArg(r._id)})">✓</button>
+          <button class="btn-mini btn-reject" onclick="rifiutarichiesta(${jsArg(r._id)})">✕</button>
         </div>
       </div>
     `).join('') || '<p style="text-align:center;color:var(--text-secondary);">Nessuna</p>';
     
     document.getElementById('richiesteInviate').innerHTML = inviate.map(r=>`
       <div class="amico-card">
-        <div>${r.destinatario_id.username}</div>
-        <button class="btn-mini btn-cancel" onclick="annullarichiesta('${r._id}')">✕</button>
+        <div>${escapeHtml(r.destinatario_id?.username)}</div>
+        <button class="btn-mini btn-cancel" onclick="annullarichiesta(${jsArg(r._id)})">✕</button>
       </div>
     `).join('') || '<p style="text-align:center;color:var(--text-secondary);">Nessuna</p>';
   } catch(e) {}
@@ -114,10 +114,14 @@ async function caricaRichieste() {
 
 async function inviarichiesta(id) { 
   try {
-    await fetch(`${API_URL}/amici/richiesta`, {
+    const res = await fetch(`${API_URL}/amici/richiesta`, {
       method: 'POST', headers: {'Content-Type':'application/json', Authorization: `Bearer ${token}`},
       body: JSON.stringify({destinatario_id: id})
     });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      return alert(err.errore || 'Errore');
+    }
     alert('Richiesta inviata!'); mostraTab('richieste');
   } catch(e) { alert('Errore'); }
 }
@@ -153,3 +157,12 @@ if (['admin', 'beta'].includes(utente?.ruolo)) {
   document.getElementById('linkAdmin').style.display = 'block';
 }
 
+
+
+function avatarPredefinito(username) {
+  return `https://ui-avatars.com/api/?name=${encodeURIComponent(username || '?')}&size=50&background=2c3e50&color=fff`;
+}
+
+function avatarDi(utente) {
+  return urlSicuro(utente.avatar) || avatarPredefinito(utente.username);
+}
