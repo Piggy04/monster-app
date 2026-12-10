@@ -1660,3 +1660,62 @@ body.con-sidebar { padding-left: var(--sidebar-w); }
     opacity: 0;
   }
 }
+
+/* ----- Dic 2026: barra compatta, filtri a striscia, torna su ----- */
+.contatore-tacche {
+  position: relative;
+  display: block;
+  height: 8px;
+  margin: .6rem 3rem .5rem 0;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  overflow: visible;
+}
+.contatore-tacche .contatore-riempimento {
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  animation: none;
+  transition: width .6s cubic-bezier(.3, 1.2, .5, 1);
+}
+.contatore-tacche::after {
+  content: attr(data-perc);
+  position: absolute;
+  right: -3rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.6rem;
+  text-align: right;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: .95rem;
+  color: var(--ink-soft);
+}
+.categoria-barra { height: 4px; margin: -.75rem 0 1.1rem; }
+
+.filtro-categorie { flex-wrap: nowrap; min-width: 0; }
+#categorieCheckboxes {
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px;
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+#categorieCheckboxes::-webkit-scrollbar { display: none; }
+.categoria-checkbox { flex: 0 0 auto; scroll-snap-align: start; }
+.categoria-checkbox label { white-space: nowrap; }
+.categorie-controls { flex: 0 0 auto; }
+
+.scroll-to-top { background: var(--accent); color: var(--accent-ink); box-shadow: 0 6px 18px rgba(var(--shadow-ink), .3); }
+@media (max-width: 600px) {
+  .filtro-categorie { flex-wrap: wrap; }
+  #categorieCheckboxes { flex-basis: 100%; }
+  .scroll-to-top { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+}

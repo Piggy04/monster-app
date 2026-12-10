@@ -114,19 +114,17 @@ function inizializzaFiltri(categorie) {
   const container = document.getElementById('categorieCheckboxes');
   if (!container) return;
   
+  // Striscia scorrevole: "Tutte" oppure una sola categoria alla volta
+  const scelta = container.querySelector('input:checked')?.value || '';
   container.innerHTML = '';
-  categorie.forEach(categoria => {
+  [{ _id: '', nome: 'Tutte' }, ...categorie].forEach(categoria => {
     const div = document.createElement('div');
     div.className = 'categoria-checkbox';
+    const id = `cat_${categoria._id || 'tutte'}`;
     div.innerHTML = `
-      <input 
-        type="checkbox" 
-        id="cat_${categoria._id}" 
-        value="${categoria._id}"
-        checked
-        onchange="applicaFiltri()"
-      >
-      <label for="cat_${categoria._id}">${escapeHtml(categoria.nome)}</label>
+      <input type="radio" name="categoriaFiltro" id="${id}" value="${escapeHtml(categoria._id)}"
+        ${categoria._id === scelta ? 'checked' : ''} onchange="applicaFiltri(); this.parentElement.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'})">
+      <label for="${id}">${escapeHtml(categoria.nome)}</label>
     `;
     container.appendChild(div);
   });
@@ -136,15 +134,12 @@ function applicaFiltri() {
   const ricerca = document.getElementById('ricercaInput').value.toLowerCase();
   const filtroStato = document.getElementById('filtroStato').value;
   
-  const categorieSel = [];
-  document.querySelectorAll('#categorieCheckboxes input:checked').forEach(checkbox => {
-    categorieSel.push(checkbox.value);
-  });
+  const categoriaScelta = document.querySelector('#categorieCheckboxes input:checked')?.value || '';
   
   const datiFiltrati = JSON.parse(JSON.stringify(datiCollezione));
   
   const risultato = datiFiltrati.filter(categoria => {
-    if (!categorieSel.includes(categoria._id)) return false;
+    if (categoriaScelta && categoria._id !== categoriaScelta) return false;
     
     categoria.lattine = categoria.lattine.filter(lattina => {
       const nomeLattinaMatch = lattina.nome.toLowerCase().includes(ricerca);
@@ -193,19 +188,6 @@ function applicaFiltri() {
   mostraCollezione(risultato);
 }
 
-function selezionatutte() {
-  document.querySelectorAll('#categorieCheckboxes input').forEach(checkbox => {
-    checkbox.checked = true;
-  });
-  applicaFiltri();
-}
-
-function deselezionatutte() {
-  document.querySelectorAll('#categorieCheckboxes input').forEach(checkbox => {
-    checkbox.checked = false;
-  });
-  applicaFiltri();
-}
 
 function mostraCollezione(dati) {
   const container = document.getElementById('collezioneContainer');
@@ -459,16 +441,11 @@ function mostraContatore(stats) {
   const totali = Number(stats.variantiTotali) || 0;
   const possedute = Math.min(Number(stats.variantiPossedute) || 0, totali);
 
+  // Una barra sola, sottile, con la percentuale
   const tacche = document.getElementById('contatoreTacche');
-  tacche.innerHTML = '';
-  for (let i = 0; i < totali; i++) {
-    const t = document.createElement('span');
-    if (i < possedute) {
-      t.className = 'piena';
-      t.style.setProperty('--i', Math.round(i * Math.min(30, 900 / Math.max(possedute, 1))));
-    }
-    tacche.appendChild(t);
-  }
+  const perc = totali ? Math.round(possedute / totali * 100) : 0;
+  tacche.innerHTML = `<span class="contatore-riempimento" style="width:${perc}%"></span>`;
+  tacche.dataset.perc = `${perc}%`;
 
   document.getElementById('contatoreVarianti').textContent = possedute;
   document.getElementById('contatoreTotale').textContent = totali;
