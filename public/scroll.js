@@ -1,7 +1,8 @@
 // Mostra/nascondi pulsante scroll
 window.addEventListener('scroll', () => {
   const scrollBtn = document.getElementById('scrollToTop');
-  if (window.scrollY > 300) {
+  if (!scrollBtn) return;
+  if (window.scrollY > 200) {
     scrollBtn.classList.add('visible');
   } else {
     scrollBtn.classList.remove('visible');
