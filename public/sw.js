@@ -1,5 +1,5 @@
 // Cambia la versione per scartare la cache vecchia dopo un aggiornamento
-const CACHE_NAME = 'sw-archive-v2';
+const CACHE_NAME = 'sw-archive-v3';
 const urlsToCache = [
   '/',
   '/index.html',
@@ -25,6 +25,10 @@ const urlsToCache = [
   '/profilo.js',
   '/chi-siamo.js',
   '/notifications.js',
+  '/pwa.js',
+  '/manifest.json',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
   '/fonts/barlow-latin-400-normal.woff2',
   '/fonts/barlow-latin-500-normal.woff2',
   '/fonts/barlow-latin-600-normal.woff2',
@@ -87,8 +91,8 @@ self.addEventListener('push', function(event) {
     
     const options = {
       body: data.body,
-      icon: data.icon || '/icon-192.png',
-      badge: data.badge || '/icon-192.png',
+      icon: data.icon || '/icons/icon-192.png',
+      badge: data.badge || '/icons/badge-96.png',
       vibrate: [200, 100, 200],
       tag: data.data?.tipo || 'default',
       requireInteraction: false,
