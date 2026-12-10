@@ -1,5 +1,5 @@
 // Cambia la versione per scartare la cache vecchia dopo un aggiornamento
-const CACHE_NAME = 'sw-archive-v8';
+const CACHE_NAME = 'sw-archive-v9';
 const urlsToCache = [
   '/',
   '/index.html',
@@ -10,6 +10,8 @@ const urlsToCache = [
   '/bevute.html',
   '/profilo.html',
   '/chi-siamo.html',
+  '/anno.html',
+  '/anno.js',
   '/style.css',
   '/config.js',
   '/theme.js',
