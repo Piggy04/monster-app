@@ -53,51 +53,22 @@ async function caricaLog() {
   }
 }
 
-// MOSTRA LOG
+// MOSTRA LOG: linea del tempo raggruppata per giorno
 function mostraLog(log) {
   const container = document.getElementById('logContainer');
-  container.innerHTML = '';
 
   if (log.length === 0) {
-    container.innerHTML = '<p class="no-results">Nessuna attività registrata</p>';
+    container.innerHTML = '<p class="no-results">Ancora nessuna attività. Segna una lattina nella tua collezione e la vedrai comparire qui.</p>';
     return;
   }
 
-  const logHtml = log.map(item => {
-    const data = new Date(item.timestamp);
-    const ora = data.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-    const giorno = data.toLocaleDateString('it-IT');
-    
-    // ✅ ICONE AGGIORNATE
-    let icona = '📝';
-    if (item.azione === 'aggiunto') icona = '✅';
-    if (item.azione === 'rimosso') icona = '❌';
-    if (item.azione === 'aggiornato') icona = '🔄';
-    if (item.azione === 'richiesta_inviata') icona = '📨';
-    if (item.azione === 'richiesta_accettata') icona = '🤝';
-    if (item.azione === 'cambio_username') icona = '👤';
-    if (item.azione === 'cambio_email') icona = '✉️';
-    if (item.azione === 'cambio_password') icona = '🔐';
-    if (item.azione === 'account_eliminato') icona = '🗑️';
-
-    return `
-      <div class="log-item">
-        <div class="log-icon">${icona}</div>
-        <div class="log-content">
-          <p class="log-descrizione">${escapeHtml(item.descrizione)}</p>
-          <div class="log-meta">
-            <span class="log-data">${giorno}</span>
-            <span class="log-ora">${ora}</span>
-          </div>
-        </div>
+  container.innerHTML = htmlLineaDelTempo(log, (item, ora) => `
+    <div class="log-item" data-tipo="${escapeHtml(item.tipo)}" data-azione="${escapeHtml(item.azione)}">
+      <div class="log-icon" aria-hidden="true"></div>
+      <div class="log-content">
+        <p class="log-descrizione">${escapeHtml(item.descrizione)}</p>
+        <div class="log-meta"><span class="log-ora">${ora}</span></div>
       </div>
-    `;
-  }).join('');
-
-  container.innerHTML = logHtml;
-}
-
-if (['admin', 'beta'].includes(utente?.ruolo)) {
-  document.getElementById('linkBevute').style.display = 'block';
-  document.getElementById('linkAdmin').style.display = 'block';
+    </div>
+  `);
 }

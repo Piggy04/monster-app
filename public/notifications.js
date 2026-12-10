@@ -32,12 +32,12 @@ async function attivaNotifiche() {
   // Step 1: Supporto browser
   try {
     if (!supportaNotifiche()) {
-      alert('❌ Il tuo browser non supporta le notifiche push');
+      alert('Il tuo browser non supporta le notifiche push');
       return false;
     }
-    console.log('✅ Step 1: Browser supportato');
+    console.log('Step 1: Browser supportato');
   } catch(e) {
-    console.error('❌ Step 1 errore:', e);
+    console.error('Step 1 errore:', e);
     alert('Errore controllo supporto: ' + e.message);
     return false;
   }
@@ -45,14 +45,14 @@ async function attivaNotifiche() {
   // Step 2: Permesso
   try {
     const permission = await Notification.requestPermission();
-    console.log('✅ Step 2: Permesso =', permission);
+    console.log('Step 2: Permesso =', permission);
     
     if (permission !== 'granted') {
-      alert('❌ Permesso notifiche negato');
+      alert('Permesso notifiche negato');
       return false;
     }
   } catch(e) {
-    console.error('❌ Step 2 errore:', e);
+    console.error('Step 2 errore:', e);
     alert('Errore richiesta permesso: ' + e.message);
     return false;
   }
@@ -61,12 +61,12 @@ async function attivaNotifiche() {
   let registration;
   try {
     registration = await navigator.serviceWorker.register('/sw.js');
-    console.log('✅ Step 3a: SW registrato');
+    console.log('Step 3a: SW registrato');
     
     await navigator.serviceWorker.ready;
-    console.log('✅ Step 3b: SW pronto');
+    console.log('Step 3b: SW pronto');
   } catch(e) {
-    console.error('❌ Step 3 errore:', e);
+    console.error('Step 3 errore:', e);
     alert('Errore Service Worker: ' + e.message);
     return false;
   }
@@ -75,7 +75,7 @@ async function attivaNotifiche() {
   let publicKey;
   try {
     const res = await fetch(`${RENDER_API}/notifiche/vapid-public-key`);
-    console.log('✅ Step 4a: Fetch VAPID, status =', res.status);
+    console.log('Step 4a: Fetch VAPID, status =', res.status);
     
     if (!res.ok) {
       throw new Error('Server error ' + res.status);
@@ -84,28 +84,28 @@ async function attivaNotifiche() {
     const data = await res.json();
     publicKey = data.publicKey;
     
-    console.log('✅ Step 4b: VAPID key =', publicKey?.substring(0, 30) + '...');
+    console.log('Step 4b: VAPID key =', publicKey?.substring(0, 30) + '...');
     
     if (!publicKey) {
       throw new Error('VAPID key mancante');
     }
   } catch(e) {
-    console.error('❌ Step 4 errore:', e);
+    console.error('Step 4 errore:', e);
     alert('Errore recupero chiave VAPID: ' + e.message);
     return false;
   }
   
   // Prima dello Step 5, aggiungi:
 try {
-  console.log('🔍 Verifico formato VAPID key...');
+  console.log('Verifico formato VAPID key...');
   const keyArray = urlBase64ToUint8Array(publicKey);
-  console.log('✅ Key array length:', keyArray.length);
+  console.log('Key array length:', keyArray.length);
   
   if (keyArray.length !== 65) {
     throw new Error('VAPID key lunghezza non valida (deve essere 65 byte)');
   }
 } catch(e) {
-  console.error('❌ VAPID key non valida:', e);
+  console.error('VAPID key non valida:', e);
   alert('Errore: chiave VAPID corrotta. Contatta l\'amministratore.');
   return false;
 }
@@ -117,9 +117,9 @@ try {
   const existingSub = await registration.pushManager.getSubscription();
   
   if (existingSub) {
-    console.log('⚠️ Subscription esistente trovata, la rimuovo...');
+    console.log('Subscription esistente trovata, la rimuovo...');
     await existingSub.unsubscribe();
-    console.log('✅ Vecchia subscription rimossa');
+    console.log('Vecchia subscription rimossa');
   }
   
   subscription = await registration.pushManager.subscribe({
@@ -127,10 +127,10 @@ try {
     applicationServerKey: urlBase64ToUint8Array(publicKey)
   });
   
-  console.log('✅ Step 5: Subscription creata');
+  console.log('Step 5: Subscription creata');
   console.log('Endpoint:', subscription.endpoint.substring(0, 50) + '...');
 } catch(e) {
-  console.error('❌ Step 5 errore:', e);
+  console.error('Step 5 errore:', e);
   console.error('Nome errore:', e.name);
   console.error('Dettagli:', e.message);
   alert('Errore sottoscrizione push: ' + e.message + '\n\nProva a ricaricare la pagina o usa un altro browser.');
@@ -146,7 +146,7 @@ try {
       throw new Error('Token mancante');
     }
     
-    console.log('✅ Step 6a: Token presente');
+    console.log('Step 6a: Token presente');
     
     const saveRes = await fetch(`${RENDER_API}/notifiche/subscribe`, {
       method: 'POST',
@@ -157,7 +157,7 @@ try {
       body: JSON.stringify(subscription)
     });
     
-    console.log('✅ Step 6b: Fetch salvataggio, status =', saveRes.status);
+    console.log('Step 6b: Fetch salvataggio, status =', saveRes.status);
     
     if (!saveRes.ok) {
       const errText = await saveRes.text();
@@ -166,15 +166,15 @@ try {
     }
     
     const result = await saveRes.json();
-    console.log('✅ Step 6c: Salvato!', result);
+    console.log('Step 6c: Salvato!', result);
     
   } catch(e) {
-    console.error('❌ Step 6 errore:', e);
+    console.error('Step 6 errore:', e);
     alert('Errore salvataggio sul server: ' + e.message);
     return false;
   }
   
-  console.log('🎉 ATTIVAZIONE COMPLETATA CON SUCCESSO!');
+  console.log('ATTIVAZIONE COMPLETATA CON SUCCESSO!');
   return true;
 }
 
@@ -187,7 +187,7 @@ async function disattivaNotifiche() {
     
     if (subscription) {
       await subscription.unsubscribe();
-      console.log('✅ Notifiche disattivate');
+      console.log('Notifiche disattivate');
     }
     
     return true;

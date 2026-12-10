@@ -6,125 +6,6 @@
   <title>Profilo - SW Archive</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="style.css?v=10">
-<style>
-  /* ===== SIDEBAR SEMPRE VISIBILE SU DESKTOP ===== */
-  .sidebar {
-    display: block !important;
-    position: fixed !important;
-    left: 0 !important;
-    top: 0 !important;
-    width: 260px !important;
-    height: 100vh !important;
-    transform: translateX(0) !important;
-    z-index: 50 !important;
-  }
-  
-  .main-content {
-    margin-left: 260px !important;
-  }
-  
-  /* Burger nascosto su desktop */
-  .sidebar-toggle {
-    display: none !important;
-  }
-  
-  .sidebar-overlay {
-    display: none !important;
-  }
-  
-  /* ===== MOBILE: sidebar a scomparsa + burger ===== */
-  @media (max-width: 768px) {
-    .sidebar {
-      transform: translateX(-100%) !important;
-      z-index: 1000 !important;
-    }
-    
-    .sidebar.open {
-      transform: translateX(0) !important;
-    }
-    
-    .main-content {
-      margin-left: 0 !important;
-    }
-    
-    .sidebar-toggle {
-      display: flex !important;
-      position: fixed !important;
-      top: 20px !important;
-      left: 20px !important;
-      z-index: 1100 !important;
-      width: 45px !important;
-      height: 45px !important;
-      background: var(--accent-color, #2ecc71) !important;
-      border: none !important;
-      border-radius: 8px !important;
-      cursor: pointer !important;
-      flex-direction: column !important;
-      justify-content: center !important;
-      align-items: center !important;
-      gap: 5px !important;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2) !important;
-    }
-    
-    .sidebar-toggle span {
-      width: 20px !important;
-      height: 2px !important;
-      background: white !important;
-      transition: all 0.3s !important;
-    }
-    
-    .sidebar-overlay.active {
-      display: block !important;
-      opacity: 1 !important;
-    }
-  }
-  
-  /* ===== SCROLL TO TOP ===== */
-  .scroll-to-top {
-    position: fixed;
-    bottom: 80px;
-    right: 30px;
-    width: 50px;
-    height: 50px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border: none;
-    border-radius: 50%;
-    font-size: 24px;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-    z-index: 90;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(20px);
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  
-  .scroll-to-top.show,
-  .scroll-to-top.visible {
-    opacity: 1 !important;
-    visibility: visible !important;
-    transform: translateY(0) !important;
-  }
-  
-  .scroll-to-top:hover {
-    transform: translateY(-5px) scale(1.1);
-    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-  }
-  
-  @media (max-width: 768px) {
-    .scroll-to-top {
-      bottom: 70px;
-      right: 20px;
-      width: 45px;
-      height: 45px;
-      font-size: 20px;
-    }
-  }
-</style>
 
 
 
@@ -138,31 +19,10 @@
     })();
   </script>
 
-<button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
-  <span></span><span></span><span></span>
-</button>
-
-
-  <div class="sidebar">
-    <h2>SW Archive</h2>
-    <nav>
-      <a href="collezione.html">La Mia Collezione</a>
-      <a href="chi-siamo.html">ℹ️ Chi Siamo</a>
-      <a href="profilo.html" class="active">👤 Profilo</a>
-      <a href="bevute.html">🍺 Monster Bevute</a>
-      <a href="amici.html">👥 Amici</a>
-      <a href="attivita.html">📝 Attività</a>
-      <a href="admin.html" id="linkAdmin" style="display:none;">Gestione Contenuti</a>
-      <a href="users.html" id="linkUsers" style="display:none;">👥 Gestione Utenti</a>
-      <a href="log-admin.html" id="linkLogAdmin" style="display:none;">📊 Log Utenti</a>
-    </nav>
-  </div>
-  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
-
-  <div class="main-content">
+  <div role="main" class="main-content">
     <div class="header">
-      <h1>👤 Profilo</h1>
-      <p>Gestisci il tuo account, le statistiche e la sicurezza.</p>
+      <h1>Profilo</h1>
+      <p>Il tuo account, i tuoi numeri e le notifiche.</p>
     </div>
 
     <div class="chi-siamo-container">
@@ -175,15 +35,15 @@
           <h2 id="displayUsername">Caricamento...</h2>
           <p id="displayStats">Account creato il: --/--/----</p>
           <div style="margin-top:15px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-            <button class="btn-primary" onclick="apriAvatarPicker()">Cambia Avatar</button>
-            <button class="btn-danger" onclick="logout()">Logout</button>
+            <button class="btn-primary" onclick="apriAvatarPicker()">Cambia avatar</button>
+            <button class="btn-danger" onclick="logout()">Esci</button>
           </div>
         </div>
       </section>
 
       <!-- STATISTICHE COLLEZIONE (ex pagina statistiche) -->
       <section class="settings-section">
-        <h2>Statistiche collezione</h2>
+        <h2>La tua collezione</h2>
 
         <div class="stat-card">
           <h3>Collezione</h3>
@@ -200,7 +60,7 @@
         </div>
 
         <div class="stat-card" style="margin-top:20px;">
-          <h3>Varianti totali possedute</h3>
+          <h3>Varianti che possiedi</h3>
           <div class="stat-big">
             <span class="numero" id="statVariantiTotali">-</span>
           </div>
@@ -224,13 +84,13 @@
         <div class="form-group">
           <label for="inputUsername">Nome utente</label>
           <input id="inputUsername" type="text" placeholder="Nuovo username">
-          <button class="btn-primary" onclick="cambiaUsername()">Salva Username</button>
+          <button class="btn-primary" onclick="cambiaUsername()">Salva username</button>
         </div>
 
         <div class="form-group">
           <label for="inputEmail">Email</label>
           <input id="inputEmail" type="email" placeholder="Nuova email">
-          <button class="btn-primary" onclick="cambiaEmail()">Salva Email</button>
+          <button class="btn-primary" onclick="cambiaEmail()">Salva email</button>
         </div>
       </section>
 
@@ -247,19 +107,18 @@
           <label for="confirmPassword">Conferma password</label>
           <input id="confirmPassword" type="password" placeholder="Conferma password">
 
-          <button class="btn-primary" onclick="cambiaPassword()">Salva Password</button>
+          <button class="btn-primary" onclick="cambiaPassword()">Cambia password</button>
         </div>
       </section>
 
       <!-- NOTIFICHE PUSH -->
 <section class="settings-section">
-  <h2>🔔 Notifiche Push</h2>
+  <h2>Notifiche</h2>
   
   <!-- Stato notifiche -->
   <div class="notification-status" id="notificationStatus">
     <div class="status-badge status-loading">
       <div>
-        <span class="status-icon">⏳</span>
         <span class="status-text"><strong>Caricamento...</strong></span>
       </div>
     </div>
@@ -271,7 +130,7 @@
       Attiva le notifiche per ricevere aggiornamenti anche quando il sito è chiuso
     </p>
     <button class="btn-primary" id="btnAttivaNotifiche">
-      🔔 Attiva Notifiche Push
+      Attiva le notifiche
     </button>
   </div>
 
@@ -285,7 +144,7 @@
 
     <div class="notification-pref-item">
       <div class="pref-info">
-        <strong>👥 Nuove amicizie</strong>
+        <strong>Nuove amicizie</strong>
         <small>Ricevi notifica quando qualcuno accetta la tua richiesta di amicizia</small>
       </div>
       <label class="switch">
@@ -296,7 +155,7 @@
 
     <div class="notification-pref-item">
       <div class="pref-info">
-        <strong>🥤 Promemoria bevuta giornaliera</strong>
+        <strong>Promemoria della sera</strong>
         <small>Ogni giorno alle 20:00 ti ricordiamo di segnare la Monster bevuta</small>
       </div>
       <label class="switch">
@@ -307,7 +166,7 @@
 
     <div class="notification-pref-item">
       <div class="pref-info">
-        <strong>📦 Promemoria collezione</strong>
+        <strong>Promemoria del lunedì</strong>
         <small>Ogni lunedì ti ricordiamo di aggiornare la tua collezione</small>
       </div>
       <label class="switch">
@@ -318,7 +177,7 @@
 
     <div class="notification-pref-item">
       <div class="pref-info">
-        <strong>🎉 Milestone e traguardi</strong>
+        <strong>Traguardi</strong>
         <small>Festeggia i tuoi progressi (es: 25 Monster raggiunte!)</small>
       </div>
       <label class="switch">
@@ -328,7 +187,7 @@
     </div>
 
     <button class="btn-primary" id="btnSalvaPreferenze" style="margin-top: 20px; width: 100%;">
-      💾 Salva Preferenze
+      Salva preferenze
     </button>
   </div>
 </section>
@@ -339,8 +198,8 @@
         <h2>Zona pericolosa</h2>
         <div class="danger-box">
           <h3>Elimina account</h3>
-          <p>Questa azione è IRREVERSIBILE. Tutti i dati verranno eliminati definitivamente.</p>
-          <button class="btn-danger" onclick="confermaEliminazioneAccount()">Elimina Account</button>
+          <p>Cancella il tuo account con collezione, bevute, amicizie e notifiche. Non si può annullare.</p>
+          <button class="btn-danger" onclick="confermaEliminazioneAccount()">Elimina account</button>
         </div>
       </section>
 
@@ -350,24 +209,10 @@
   <!-- MODAL AVATAR (riusa stile globale .modal) -->
   <div id="modalAvatar" class="modal" style="display:none;">
     <div class="modal-content">
-      <span class="close" onclick="chiudiModalAvatar()">&times;</span>
-      <h2 class="modalTitolo">Scegli un avatar</h2>
+      <button type="button" class="close" onclick="chiudiModalAvatar()" aria-label="Chiudi">&times;</button>
+      <h2>Scegli un avatar</h2>
       <div id="avatarGrid" class="avatar-grid" style="display:grid!important;grid-template-columns:repeat(5,1fr)!important;gap:8px!important;max-height:280px!important;overflow-y:scroll!important;overflow-x:hidden!important;padding:10px!important;"></div>
-      <button class="btn-primary" onclick="salvaAvatar()">Salva Avatar</button>
-    </div>
-  </div>
-
-  <!-- Theme drawer + scroll to top già supportati dal tuo CSS/JS -->
-  <div class="theme-drawer" id="themeDrawer">
-    <button class="theme-drawer-toggle" onclick="toggleThemeDrawer()">🎨</button>
-    <div class="theme-drawer-content">
-      <h4>Tema</h4>
-      <div class="theme-buttons">
-        <button class="theme-btn light" onclick="cambiaTema('light')" title="Light"></button>
-        <button class="theme-btn dark" onclick="cambiaTema('dark')" title="Dark"></button>
-        <button class="theme-btn green" onclick="cambiaTema('green')" title="Green"></button>
-        <button class="theme-btn purple" onclick="cambiaTema('purple')" title="Purple"></button>
-      </div>
+      <button class="btn-primary" onclick="salvaAvatar()">Salva avatar</button>
     </div>
   </div>
 

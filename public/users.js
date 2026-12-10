@@ -12,12 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
     nomeElement.textContent = `Ciao, ${username}!`;
   }
 
-  console.log('👤 Username:', username);
-  console.log('👮 Ruolo:', ruolo);
-  console.log('🔑 Token:', token ? 'Present' : 'Missing');
-
   if (ruolo !== 'admin') {
-    console.log('❌ Non sei admin! Ruolo:', ruolo);
+    console.log('Non sei admin! Ruolo:', ruolo);
     const accessoNegato = document.getElementById('accessoNegato');
     const usersContent = document.getElementById('usersContent');
     if (accessoNegato) accessoNegato.style.display = 'block';
@@ -120,10 +116,10 @@ async function caricaUtenti() {
     
     mostraUtenti(utenti);
   } catch (err) {
-    console.error('❌ Errore caricamento:', err);
+    console.error('Errore caricamento:', err);
     const tbody = document.querySelector('#tabellaUtenti tbody');
     if (tbody) {
-      tbody.innerHTML = `<tr><td colspan="6">❌ Errore: ${escapeHtml(err.message)}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6">Errore: ${escapeHtml(err.message)}</td></tr>`;
     }
   }
 }
@@ -182,7 +178,7 @@ function mostraUtenti(utenti) {
         </select>
       </td>
       <td>
-        <button class="btn-delete btn-mini" onclick="eliminaUtente(${jsArg(utente._id)}, ${jsArg(utente.username)})">🗑️ Elimina</button>
+        <button class="btn-delete btn-mini" onclick="eliminaUtente(${jsArg(utente._id)}, ${jsArg(utente.username)})">Elimina</button>
       </td>
     `;
     tbody.appendChild(tr);
@@ -209,12 +205,12 @@ async function cambiaRuolo(userId, nuovoRuolo) {
       caricaUtenti();
     } else {
       const data = await response.json();
-      console.error('❌ Errore:', data);
+      console.error('Errore:', data);
       alert(data.errore || 'Errore cambio ruolo');
       caricaUtenti();
     }
   } catch (err) {
-    console.error('❌ Errore cambio ruolo:', err);
+    console.error('Errore cambio ruolo:', err);
     alert('Errore cambio ruolo');
     caricaUtenti();
   }
@@ -227,7 +223,7 @@ async function eliminaUtente(id, username) {
   }
   
   try {
-    console.log('🗑️ Eliminazione utente:', id);
+    console.log('Eliminazione utente:', id);
     
     const response = await fetch(`${API_URL}/users/${id}`, {
       method: 'DELETE',
@@ -240,20 +236,13 @@ async function eliminaUtente(id, username) {
       caricaUtenti();
     } else {
       const data = await response.json();
-      console.error('❌ Errore:', data);
+      console.error('Errore:', data);
       alert(data.errore || 'Errore eliminazione');
     }
   } catch (errore) {
-    console.error('❌ Errore eliminazione:', errore);
+    console.error('Errore eliminazione:', errore);
     alert('Errore eliminazione');
   }
-}
-
-
-
-if (['admin', 'beta'].includes(utente?.ruolo)) {
-  document.getElementById('linkBevute').style.display = 'block';
-  document.getElementById('linkAdmin').style.display = 'block';
 }
 
 // Le email segnaposto degli utenti registrati senza email non vengono mostrate
