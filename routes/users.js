@@ -42,7 +42,7 @@ router.put('/avatar', auth, async (req, res) => {
     const utente = await User.findByIdAndUpdate(
       req.user.id,
       { avatar: avatarUrl },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     ).select('-password');
     
     res.json({ 
@@ -131,7 +131,7 @@ router.put('/:id/ruolo', adminAuth, async (req, res) => {
     const user = await User.findByIdAndUpdate(
       req.params.id,
       { ruolo },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     ).select('-password');
     
     if (!user) {
