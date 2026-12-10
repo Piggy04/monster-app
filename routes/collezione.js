@@ -153,7 +153,7 @@ router.put('/categoria/:id', adminAuth, async (req, res) => {
     const categoria = await Categoria.findByIdAndUpdate(
       req.params.id,
       { nome, ordine },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!categoria) {
       return res.status(404).json({ errore: 'Categoria non trovata' });
@@ -206,7 +206,7 @@ router.put('/lattina/:id', adminAuth, async (req, res) => {
     const lattina = await Lattina.findByIdAndUpdate(
       req.params.id,
       update,
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
 
     if (!lattina) {
@@ -271,7 +271,7 @@ router.put('/variante/:id', adminAuth, async (req, res) => {
     const variante = await Variante.findByIdAndUpdate(
       req.params.id,
       aggiornamento,
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     
     if (!variante) {

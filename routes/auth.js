@@ -113,7 +113,7 @@ router.put('/me/tema', auth, async (req, res) => {
     const user = await User.findByIdAndUpdate(
       req.user.id,
       { tema },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     res.json({ tema: user.tema });
@@ -142,7 +142,7 @@ router.put('/cambia-username', auth, limiteAccount, async (req, res) => {
     const user = await User.findByIdAndUpdate(
       req.user.id,
       { username },
-      { new: true }
+      { returnDocument: 'after' }
     ).select('-password');
 
     await Log.create({
@@ -176,7 +176,7 @@ router.put('/cambia-email', auth, limiteAccount, async (req, res) => {
     const user = await User.findByIdAndUpdate(
       req.user.id,
       { email },
-      { new: true }
+      { returnDocument: 'after' }
     ).select('-password');
 
     await Log.create({
