@@ -1,5 +1,4 @@
-// utils.js
-const API_URL = 'https://monster-app-ocdj.onrender.com/api';
+// utils.js (API_URL è definito in config.js)
 
 async function mostraLinkAdmin() {
   try {
@@ -17,12 +16,9 @@ async function mostraLinkAdmin() {
     
     const utente = await res.json();
     
-    if (['admin', 'beta'].includes(utente.ruolo)) {
-      document.querySelectorAll('#linkAdmin, #linkUsers, #linkLogAdmin, #linkBevute')
-        .forEach(link => {
-          if (link) link.style.display = 'block';
-        });
-    }
+    // Allinea il ruolo salvato con quello vero e mostra il menu admin solo agli admin
+    if (utente.ruolo) localStorage.setItem('ruolo', utente.ruolo);
+    if (typeof mostraMenuAdmin === 'function') mostraMenuAdmin(utente.ruolo);
   } catch(e) {
     console.log('Utils: utente non admin o errore fetch');
   }

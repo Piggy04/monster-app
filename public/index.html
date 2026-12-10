@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SW Archive - Login</title>
+  <title>SW Archive · Accedi</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('tema') || 'light');</script>
   <link rel="manifest" href="/manifest.json">
 <script>
   if ('serviceWorker' in navigator) {
@@ -14,32 +15,55 @@
 </script>
 </head>
 <body>
-  <div class="container-center">
-    <div class="card">
-      <h1>SW Archive</h1>
-      
-      <div class="tabs">
-        <button class="tab active" onclick="mostraLogin()">Login</button>
-        <button class="tab" onclick="mostraRegister()">Registrati</button>
+  <main class="login">
+    <section class="login-vetrina" aria-hidden="true">
+      <p class="login-marchio"><span class="brand-can"></span>SW Archive</p>
+      <div>
+        <p class="login-titolo">Ogni lattina al suo posto.</p>
+        <div class="login-scaffale">
+          <span class="can" style="--c:#2443F5"></span>
+          <span class="can alta" style="--c:#E8B400"></span>
+          <span class="can vuota"></span>
+          <span class="can" style="--c:#D2470C"></span>
+          <span class="can alta" style="--c:#0B7A45"></span>
+          <span class="can vuota alta"></span>
+          <span class="can" style="--c:#6A2BD8"></span>
+        </div>
       </div>
+    </section>
 
-      <!-- FORM LOGIN -->
-      <form id="formLogin" class="form-auth">
-        <input type="text" id="loginUsername" placeholder="Username" required>
-        <input type="password" id="loginPassword" placeholder="Password" required>
-        <button type="submit">Accedi</button>
-        <p class="errore" id="erroreLogin"></p>
-      </form>
+    <section class="login-pannello">
+      <div class="login-form">
+        <h1>Entra nell'archivio</h1>
+        <p>Tieni traccia delle lattine che hai, di quelle che ti mancano e di quelle che bevi, insieme ai tuoi amici.</p>
 
-      <!-- FORM REGISTER -->
-      <form id="formRegister" class="form-auth" style="display:none;">
-        <input type="text" id="registerUsername" placeholder="Username" required>
-        <input type="password" id="registerPassword" placeholder="Password" required>
-        <button type="submit">Registrati</button>
-        <p class="errore" id="erroreRegister"></p>
-      </form>
-    </div>
-  </div>
+        <div class="tabs" role="tablist">
+          <button class="tab active" type="button" role="tab" onclick="mostraLogin()">Accedi</button>
+          <button class="tab" type="button" role="tab" onclick="mostraRegister()">Crea account</button>
+        </div>
+
+        <form id="formLogin" class="form-auth">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" autocomplete="username" required>
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" autocomplete="current-password" required>
+          <button type="submit">Accedi</button>
+          <p class="errore" id="erroreLogin" role="alert"></p>
+        </form>
+
+        <form id="formRegister" class="form-auth" style="display:none;">
+          <label for="registerUsername">Username</label>
+          <input type="text" id="registerUsername" autocomplete="username" required minlength="3" maxlength="20" pattern="[a-zA-Z0-9_.\-]{3,20}" title="3-20 caratteri: lettere, numeri, punto, trattino e underscore" aria-describedby="aiutoUsername">
+          <small id="aiutoUsername" class="aiuto">Da 3 a 20 caratteri: lettere, numeri, punto, trattino e underscore.</small>
+          <label for="registerPassword">Password</label>
+          <input type="password" id="registerPassword" autocomplete="new-password" required minlength="6" aria-describedby="aiutoPassword">
+          <small id="aiutoPassword" class="aiuto">Almeno 6 caratteri.</small>
+          <button type="submit">Crea account</button>
+          <p class="errore" id="erroreRegister" role="alert"></p>
+        </form>
+      </div>
+    </section>
+  </main>
 
   <script src="config.js"></script>
   <script src="theme.js"></script>

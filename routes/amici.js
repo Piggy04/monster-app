@@ -5,18 +5,27 @@ const User = require('../models/User');
 const Amicizia = require('../models/Amicizia');
 const Log = require('../models/Log');
 const mongoose = require('mongoose');
+const { inviaNotifica } = require('./notifiche');
+const { idValido, escapeRegex } = require('../lib/validazione');
+
+// Campi pubblici di un utente mostrati agli altri (niente email)
+const CAMPI_PUBBLICI = '_id username avatar';
 
 // ===== RICERCA UTENTI =====
 
 // GET - Ricerca utenti per username
 router.get('/ricerca/:username', auth, async (req, res) => {
   try {
-    const username = req.params.username;
-    
+    const username = String(req.params.username || '').trim();
+
+    if (username.length < 1 || username.length > 20) {
+      return res.json([]);
+    }
+
     const utenti = await User.find({
-      username: { $regex: username, $options: 'i' },
+      username: { $regex: escapeRegex(username), $options: 'i' },
       _id: { $ne: req.user.id }
-    }).select('_id username email').limit(10);
+    }).select(CAMPI_PUBBLICI).limit(10);
     
     res.json(utenti);
   } catch (errore) {
@@ -36,7 +45,7 @@ router.get('/', auth, async (req, res) => {
         { mittente_id: req.user.id },
         { destinatario_id: req.user.id }
       ]
-    }).populate('mittente_id', '_id username email').populate('destinatario_id', '_id username email');
+    }).populate('mittente_id', CAMPI_PUBBLICI).populate('destinatario_id', CAMPI_PUBBLICI);
     
     // Estrai l'amico (non se stesso)
     const amiciList = amici.map(amicizia => {
@@ -60,7 +69,7 @@ router.get('/richieste/ricevute', auth, async (req, res) => {
     const richieste = await Amicizia.find({
       destinatario_id: req.user.id,
       stato: 'in_sospeso'
-    }).populate('mittente_id', '_id username email').sort({ createdAt: -1 });
+    }).populate('mittente_id', CAMPI_PUBBLICI).sort({ createdAt: -1 });
     
     res.json(richieste);
   } catch (errore) {
@@ -75,7 +84,7 @@ router.get('/richieste/inviate', auth, async (req, res) => {
     const richieste = await Amicizia.find({
       mittente_id: req.user.id,
       stato: 'in_sospeso'
-    }).populate('destinatario_id', '_id username email').sort({ createdAt: -1 });
+    }).populate('destinatario_id', CAMPI_PUBBLICI).sort({ createdAt: -1 });
     
     res.json(richieste);
   } catch (errore) {
@@ -88,7 +97,11 @@ router.get('/richieste/inviate', auth, async (req, res) => {
 router.post('/richiesta', auth, async (req, res) => {
   try {
     const { destinatario_id } = req.body;
-    
+
+    if (!idValido(destinatario_id)) {
+      return res.status(400).json({ errore: 'Utente non valido' });
+    }
+
     // Verifica che il destinatario esista
     const destinatario = await User.findById(destinatario_id);
     if (!destinatario) {
@@ -154,9 +167,13 @@ router.post('/richiesta', auth, async (req, res) => {
 // PUT - Accetta richiesta
 router.put('/accetta/:id', auth, async (req, res) => {
   try {
+    if (!idValido(req.params.id)) {
+      return res.status(404).json({ errore: 'Richiesta non trovata' });
+    }
+
     const amicizia = await Amicizia.findById(req.params.id);
     
-    if (!amicizia) {
+    if (!amicizia || amicizia.stato !== 'in_sospeso') {
       return res.status(404).json({ errore: 'Richiesta non trovata' });
     }
     
@@ -183,17 +200,15 @@ router.put('/accetta/:id', auth, async (req, res) => {
         amico_username: amicizia.mittente_id.username
       }
     });
-    const { inviaNotifica } = require('./notifiche');
 
-// ... dentro la route che accetta l'amicizia
-await inviaNotifica(
-  richiedente._id,
-  '🎉 Nuova amicizia!',
-  `${req.user.username} ha accettato la tua richiesta di amicizia`,
-  'amicizia'
-);
+    // Notifica al mittente (gli errori di invio non bloccano la risposta)
+    inviaNotifica(
+      amicizia.mittente_id._id,
+      '🎉 Nuova amicizia!',
+      `${req.user.username} ha accettato la tua richiesta di amicizia`,
+      'amicizia'
+    ).catch(err => console.error('Errore notifica amicizia:', err));
 
-    
     res.json({ messaggio: 'Richiesta accettata', amicizia });
   } catch (errore) {
     console.error('Errore accettazione richiesta:', errore);
@@ -204,9 +219,13 @@ await inviaNotifica(
 // PUT - Rifiuta richiesta
 router.put('/rifiuta/:id', auth, async (req, res) => {
   try {
+    if (!idValido(req.params.id)) {
+      return res.status(404).json({ errore: 'Richiesta non trovata' });
+    }
+
     const amicizia = await Amicizia.findById(req.params.id);
     
-    if (!amicizia) {
+    if (!amicizia || amicizia.stato !== 'in_sospeso') {
       return res.status(404).json({ errore: 'Richiesta non trovata' });
     }
     
@@ -231,6 +250,10 @@ router.put('/rifiuta/:id', auth, async (req, res) => {
 // DELETE - Annulla richiesta inviata (ID della richiesta)
 router.delete('/:id', auth, async (req, res) => {
   try {
+    if (!idValido(req.params.id)) {
+      return res.status(404).json({ errore: 'Richiesta non trovata' });
+    }
+
     const amicizia = await Amicizia.findById(req.params.id);
     
     if (!amicizia) {
@@ -256,9 +279,11 @@ router.delete('/rimuovi/:amicoId', auth, async (req, res) => {
   try {
     const amicoId = req.params.amicoId;
     const userId = req.user.id;
-    
-    console.log('🗑️ Richiesta rimozione amico:', { userId, amicoId });
-    
+
+    if (!idValido(amicoId)) {
+      return res.status(404).json({ errore: 'Amicizia non trovata' });
+    }
+
     const userObjectId = new mongoose.Types.ObjectId(userId);
     const amicoObjectId = new mongoose.Types.ObjectId(amicoId);
     
@@ -275,8 +300,6 @@ router.delete('/rimuovi/:amicoId', auth, async (req, res) => {
       ]
     });
     
-    console.log('📊 Risultato eliminazione:', risultato);
-    
     if (!risultato) {
       return res.status(404).json({ errore: 'Amicizia non trovata' });
     }
@@ -284,7 +307,7 @@ router.delete('/rimuovi/:amicoId', auth, async (req, res) => {
     res.json({ messaggio: 'Amico rimosso con successo' });
   } catch (err) {
     console.error('❌ Errore rimozione amico:', err);
-    res.status(500).json({ errore: 'Errore nella rimozione', dettagli: err.message });
+    res.status(500).json({ errore: 'Errore nella rimozione' });
   }
 });
 

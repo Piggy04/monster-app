@@ -1,7 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const Bevuta = require('../models/Bevuta');
+const Variante = require('../models/Variante');
+const Log = require('../models/Log');
 const authenticateToken = require('../middleware/auth');
+const { idValido } = require('../lib/validazione');
 
 // ===== GET - Bevute dell'utente loggato =====
 router.get('/', authenticateToken, async (req, res) => {
@@ -9,7 +12,7 @@ router.get('/', authenticateToken, async (req, res) => {
     const bevute = await Bevuta.find({ utenteId: req.user.id })
       .populate({
         path: 'varianteId',
-        select: 'nome immagine lattina_id caffeina_mg calorie_kcal zuccheri_g', // ← AGGIUNGI campi nutrizionali
+        select: 'nome immagine lattina_id caffeina_mg calorie_kcal zuccheri_g', 
         populate: {
           path: 'lattina_id',
           select: 'nome'
@@ -27,23 +30,30 @@ router.get('/', authenticateToken, async (req, res) => {
 // ===== POST - Aggiungi bevuta per utente loggato =====
 router.post('/', authenticateToken, async (req, res) => {
   try {
-    const { varianteId, note } = req.body; // ← RIMOSSO stato
+    const { varianteId, note } = req.body;
     
-    if (!varianteId) {
-      return res.status(400).json({ errore: 'varianteId mancante' });
+    if (!idValido(varianteId)) {
+      return res.status(400).json({ errore: 'Variante non valida' });
+    }
+
+    if (note !== undefined && (typeof note !== 'string' || note.length > 500)) {
+      return res.status(400).json({ errore: 'Nota troppo lunga (max 500 caratteri)' });
+    }
+
+    if (!(await Variante.exists({ _id: varianteId }))) {
+      return res.status(404).json({ errore: 'Variante non trovata' });
     }
     
     const bevuta = new Bevuta({ 
       varianteId, 
       note: note || '',
       utenteId: req.user.id,
-      ora: new Date().toLocaleTimeString('it-IT')
+      ora: new Date().toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome' })
     });
     
     await bevuta.save();
     
     // Log attività
-    const Log = require('../models/Log');
     await Log.create({
       utente_id: req.user.id,
       azione: 'aggiunto',
@@ -64,6 +74,10 @@ router.post('/', authenticateToken, async (req, res) => {
 // ===== DELETE - Rimuovi bevuta =====
 router.delete('/:id', authenticateToken, async (req, res) => {
   try {
+    if (!idValido(req.params.id)) {
+      return res.status(404).json({ errore: 'Bevuta non trovata o non autorizzato' });
+    }
+
     const bevuta = await Bevuta.findOne({ 
       _id: req.params.id, 
       utenteId: req.user.id
@@ -76,7 +90,6 @@ router.delete('/:id', authenticateToken, async (req, res) => {
     await bevuta.deleteOne();
     
     // Log attività
-    const Log = require('../models/Log');
     await Log.create({
       utente_id: req.user.id,
       azione: 'rimosso',

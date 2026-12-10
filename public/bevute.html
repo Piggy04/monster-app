@@ -3,134 +3,96 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Monster Bevute</title>
+  <title>Bevute · SW Archive</title>
   <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="style.css?v=20260123">
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="/manifest.json">
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('tema') || 'light');</script>
 </head>
-<script>
-function apriModalImmagine(src) {
-  const modal = document.createElement('div');
-  modal.innerHTML = `
-    <div class="modal-img active" onclick="this.remove()">
-      <span class="close-img" onclick="event.stopPropagation(); this.parentElement.remove()">&times;</span>
-      <img src="${src}" class="img-modal-content">
-    </div>
-  `;
-  document.body.appendChild(modal.firstElementChild);
-}
-</script>
 
 <body>
-  <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
-    <span></span><span></span><span></span>
-  </button>
-  
-  <div class="sidebar">
-    <h2>SW Archive</h2>
-    <nav>
-      <a href="collezione.html">La Mia Collezione</a>
-      <a href="chi-siamo.html">ℹ️ Chi Siamo</a>
-      <a href="profilo.html">👤 Profilo</a>
-      <a href="bevute.html" class="active">🍺 Monster Bevute</a>
-      <a href="amici.html">👥 Amici</a>
-      <a href="attivita.html">📝 Attività</a>
-      <a href="admin.html" id="linkAdmin" style="display:none;">Gestione Contenuti</a>
-      <a href="users.html" id="linkUsers" style="display:none;">👥 Gestione Utenti</a>
-      <a href="log-admin.html" id="linkLogAdmin" style="display:none;">📊 Log Utenti</a>
-    </nav>
-  </div>
-  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
-  <div class="main-content">
+  <main class="main-content">
     <div class="header">
-      <h1>🍺 Monster Bevute</h1>
-      <p id="nomeUtente"></p>
+      <div>
+        <h1>Bevute</h1>
+        <p>Ogni lattina che apri, con quanto ti è costata in caffeina e zuccheri.</p>
+      </div>
+      <button type="button" class="btn-large btn-registra" onclick="apriModalNuovaBevuta()">Registra una bevuta</button>
     </div>
 
-    <!-- ✅ STATISTICHE TOTALI -->
-    <div class="stats-bevute-container">
-      <div class="stat-card-bevuta">
-        <div class="stat-icon">🍺</div>
-        <div class="stat-value" id="statTotali">0</div>
-        <div class="stat-label">Bevute Totali</div>
-      </div>
-      
-      <div class="stat-card-bevuta">
-        <div class="stat-icon">⚡</div>
-        <div class="stat-value" id="statCaffeina">0</div>
-        <div class="stat-label">mg Caffeina</div>
-      </div>
-      
-      <div class="stat-card-bevuta">
-        <div class="stat-icon">🔥</div>
-        <div class="stat-value" id="statCalorie">0</div>
-        <div class="stat-label">kcal Totali</div>
-      </div>
-      
-      <div class="stat-card-bevuta">
-        <div class="stat-icon">🍬</div>
-        <div class="stat-value" id="statZuccheri">0</div>
-        <div class="stat-label">g Zuccheri</div>
-      </div>
-    </div>
-
-    <!-- Controlli bevute -->
-    <div class="filtri-container">
-      <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
-        <div class="ricerca-box" style="flex: 1; min-width: 200px;">
-          <input type="text" id="ricercaBevuta" placeholder="🔍 Cerca bevuta..." oninput="applicaFiltri()">
+    <div class="bevute-layout">
+      <!-- Totali, come l'etichetta sul retro di una lattina -->
+      <section class="stats-bevute-container" aria-labelledby="titoloEtichetta">
+        <h2 class="etichetta-titolo" id="titoloEtichetta">Valori totali</h2>
+        <p class="etichetta-sotto">Somma di tutte le lattine che hai registrato</p>
+        <div class="stat-card-bevuta principale">
+          <div class="stat-value" id="statTotali">0</div>
+          <div class="stat-label">Lattine</div>
         </div>
-        
-        <button class="btn-large" onclick="apriModalNuovaBevuta()" style="background: var(--gradient-primary);">
-          ➕ Aggiungi Monster
-        </button>
-      </div>
-      
-      <!-- ✅ FILTRI TEMPORALI -->
-      <div class="filtri-box" style="margin-top: 16px;">
-        <label>Periodo:</label>
-        <button class="btn-small active" id="btnTutto" onclick="filtraPeriodo('tutto')">Tutto</button>
-        <button class="btn-small" id="btnOggi" onclick="filtraPeriodo('oggi')">Oggi</button>
-        <button class="btn-small" id="btnSettimana" onclick="filtraPeriodo('settimana')">Settimana</button>
-        <button class="btn-small" id="btnMese" onclick="filtraPeriodo('mese')">Mese</button>
-      </div>
-      
-      <!-- ✅ ORDINAMENTO -->
-      <div class="filtri-box" style="margin-top: 12px;">
-        <label>Ordina per:</label>
-        <select id="selectOrdinamento" onchange="applicaFiltri()">
-          <option value="data-desc">Data (recente)</option>
-          <option value="data-asc">Data (vecchia)</option>
-          <option value="categoria">Categoria</option>
-        </select>
+        <div class="stat-card-bevuta">
+          <div class="stat-value" id="statCaffeina">0</div>
+          <div class="stat-label">Caffeina</div>
+        </div>
+        <div class="stat-card-bevuta">
+          <div class="stat-value" id="statCalorie">0</div>
+          <div class="stat-label">Energia</div>
+        </div>
+        <div class="stat-card-bevuta">
+          <div class="stat-value" id="statZuccheri">0</div>
+          <div class="stat-label">Zuccheri</div>
+        </div>
+      </section>
+
+      <div>
+        <div class="bevute-strumenti">
+          <div class="bevute-riga">
+            <div class="ricerca-box">
+              <label class="visually-hidden" for="ricercaBevuta">Cerca tra le bevute</label>
+              <input type="search" id="ricercaBevuta" placeholder="Cerca tra le bevute" oninput="applicaFiltri()">
+            </div>
+            <label class="visually-hidden" for="selectOrdinamento">Ordina</label>
+            <select id="selectOrdinamento" onchange="applicaFiltri()">
+              <option value="data-desc">Più recenti</option>
+              <option value="data-asc">Meno recenti</option>
+              <option value="categoria">Per categoria</option>
+            </select>
+          </div>
+          <div class="filtri-box" role="group" aria-label="Periodo">
+            <button type="button" class="btn-small active" id="btnTutto" onclick="filtraPeriodo('tutto')">Sempre</button>
+            <button type="button" class="btn-small" id="btnOggi" onclick="filtraPeriodo('oggi')">Oggi</button>
+            <button type="button" class="btn-small" id="btnSettimana" onclick="filtraPeriodo('settimana')">Questa settimana</button>
+            <button type="button" class="btn-small" id="btnMese" onclick="filtraPeriodo('mese')">Questo mese</button>
+          </div>
+        </div>
+
+        <div id="bevuteContainer" class="log-container">
+          <p class="no-results">Caricamento delle bevute…</p>
+        </div>
       </div>
     </div>
 
     <!-- MODAL AGGIUNGI BEVUTA -->
     <div id="modalNuovaBevuta" class="modal" style="display:none;">
       <div class="modal-content">
-        <span class="close" onclick="chiudiModalNuovaBevuta()">&times;</span>
-        <h2>Aggiungi Bevuta</h2>
+        <button type="button" class="close" onclick="chiudiModalNuovaBevuta()" aria-label="Chiudi">&times;</button>
+        <h2>Registra una bevuta</h2>
         
         <form id="formNuovaBevuta">
           <input type="hidden" id="selectVariante">
           
-          <label>Cerca Monster:</label>
-          <input type="text" id="ricercaVariante" oninput="filtraVarianti()" placeholder="Es: Original, Ultra White...">
+          <label for="ricercaVariante">Quale lattina?</label>
+          <input type="search" id="ricercaVariante" oninput="filtraVarianti()" placeholder="Es. Ultra White" autocomplete="off">
           <div id="risultatiRicerca" style="display:none;"></div>
           
-          <label>Note (opzionale):</label>
-          <textarea id="inputNote" placeholder="Es: Buonissima!"></textarea>
-          
-          <button type="submit" class="btn-primary">Salva Bevuta</button>
+          <label for="inputNote">Nota (facoltativa)</label>
+          <textarea id="inputNote" maxlength="500" placeholder="Es. dopo la palestra"></textarea>
+          <button type="submit" class="btn-primary">Registra</button>
         </form>
       </div>
     </div>
 
-    <div id="bevuteContainer" class="log-container">
-      <p>Caricamento...</p>
-    </div>
-  </div>
+  </main>
 
   <script src="config.js"></script>
   <script src="theme.js"></script>

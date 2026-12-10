@@ -95,7 +95,9 @@ async function caricaProfilo() {
     const user = await res.json();
 
     const uname   = user.username || usernameLS || 'Utente';
-    const email   = user.email || 'N/D';
+    // Le email segnaposto (utenti registrati senza email) non vengono mostrate
+    const emailVera = user.email && !user.email.endsWith('@noemail.invalid') && !user.email.endsWith('@temp.com');
+    const email   = emailVera ? user.email : '';
     const ruolo   = user.ruolo || ruoloLS || 'user';
     const created = user.createdAt
       ? new Date(user.createdAt).toLocaleDateString('it-IT')
@@ -108,7 +110,7 @@ async function caricaProfilo() {
 
     // dettagli account
     document.getElementById('infoUsername').textContent = uname;
-    document.getElementById('infoEmail').textContent = email;
+    document.getElementById('infoEmail').textContent = email || 'Non impostata';
     document.getElementById('infoRuolo').textContent =
       ruolo === 'admin' ? 'Admin' : ruolo === 'beta' ? 'Beta tester' : 'Utente';
     document.getElementById('infoData').textContent = created;
@@ -230,7 +232,9 @@ async function salvaAvatar() {
 // MODIFICA USERNAME
 async function cambiaUsername() {
   const nuovo = document.getElementById('inputUsername').value.trim();
-  if (!nuovo) return alert('Inserisci un username valido');
+  if (!/^[a-zA-Z0-9_.-]{3,20}$/.test(nuovo)) {
+    return alert('Username non valido: 3-20 caratteri, solo lettere, numeri, punto, trattino e underscore');
+  }
   
   try {
     const res = await fetch(`${API_AUTH}/cambia-username`, {
@@ -245,7 +249,7 @@ async function cambiaUsername() {
     // ✅ Gestione 204 No Content
     if (res.status === 204 || res.ok) {
       localStorage.setItem('username', nuovo);
-      alert('✅ Username aggiornato con successo!');
+      alert('Username aggiornato con successo!');
       caricaProfilo();
       return;
     }
@@ -257,11 +261,11 @@ async function cambiaUsername() {
     } catch {
       err = { errore: `Errore ${res.status}` };
     }
-    alert('❌ ' + (err.errore || err.message || 'Username già in uso'));
+    alert('' + (err.errore || err.message || 'Username già in uso'));
     
   } catch (e) {
     console.error('Errore cambiaUsername:', e);
-    alert('❌ Errore di connessione al server');
+    alert('Errore di connessione al server');
   }
 }
 
@@ -272,7 +276,6 @@ async function cambiaEmail() {
   if (!nuova) return alert('Inserisci una email valida');
   
   try {
-    console.log('🔵 Invio richiesta cambio email:', nuova);
     
     const res = await fetch(`${API_AUTH}/cambia-email`, {
       method: 'PUT',
@@ -283,11 +286,10 @@ async function cambiaEmail() {
       body: JSON.stringify({ email: nuova })
     });
     
-    console.log('🔵 Status risposta:', res.status, res.statusText);
     
     // ✅ Gestione 204 No Content o 200 OK
     if (res.status === 204 || res.status === 200) {
-      alert('✅ Email aggiornata con successo!');
+      alert('Email aggiornata con successo!');
       caricaProfilo();
       return;
     }
@@ -302,12 +304,12 @@ async function cambiaEmail() {
       errBody = { errore: await res.text() };
     }
     
-    console.error('❌ Errore backend:', errBody);
-    alert('❌ Errore: ' + (errBody.errore || errBody.message || 'Errore server 500'));
+    console.error('Errore backend:', errBody);
+    alert('Errore: ' + (errBody.errore || errBody.message || 'Errore server 500'));
     
   } catch (e) {
-    console.error('❌ Errore rete:', e);
-    alert('❌ Errore di connessione: ' + e.message);
+    console.error('Errore rete:', e);
+    alert('Errore di connessione: ' + e.message);
   }
 }
 
@@ -321,10 +323,9 @@ async function cambiaPassword() {
 
   if (!vecchia || !nuova || !conf) return alert('Compila tutti i campi');
   if (nuova !== conf) return alert('Le password non coincidono');
-  if (nuova.length < 4) return alert('Minimo 4 caratteri');
+  if (nuova.length < 6) return alert('Minimo 6 caratteri');
 
   try {
-    console.log('🔵 Invio richiesta cambio password');
     
     const res = await fetch(`${API_AUTH}/cambia-password`, {
       method: 'PUT',
@@ -338,11 +339,16 @@ async function cambiaPassword() {
       })
     });
 
-    console.log('🔵 Status risposta:', res.status, res.statusText);
 
     // ✅ Gestione 204 No Content o 200 OK
     if (res.status === 204 || res.status === 200) {
-      alert('✅ Password aggiornata con successo!');
+      // Il server invalida le vecchie sessioni e restituisce un nuovo token
+      const data = await res.json().catch(() => ({}));
+      if (data.token) {
+        token = data.token;
+        localStorage.setItem('token', data.token);
+      }
+      alert('Password aggiornata con successo!');
       ['oldPassword','newPassword','confirmPassword'].forEach(id => {
         document.getElementById(id).value = '';
       });
@@ -359,12 +365,12 @@ async function cambiaPassword() {
       errBody = { errore: await res.text() };
     }
     
-    console.error('❌ Errore backend:', errBody);
-    alert('❌ Errore: ' + (errBody.errore || errBody.message || 'Password errata o errore server'));
+    console.error('Errore backend:', errBody);
+    alert('Errore: ' + (errBody.errore || errBody.message || 'Password errata o errore server'));
 
   } catch (e) {
-    console.error('❌ Errore rete:', e);
-    alert('❌ Errore di connessione: ' + e.message);
+    console.error('Errore rete:', e);
+    alert('Errore di connessione: ' + e.message);
   }
 }
 
@@ -382,17 +388,17 @@ async function caricaStatoNotifiche() {
     const stato = await statoNotifiche();
     
     if (stato === 'non_supportate') {
-      mostraStato('error', '❌ Browser non supportato', 'Il tuo browser non supporta le notifiche push');
+      mostraStato('error', 'Browser non supportato', 'Il tuo browser non supporta le notifiche push');
       return;
     }
     
     if (stato === 'negate') {
-      mostraStato('error', '🚫 Notifiche bloccate', 'Hai negato il permesso. Riattivalo dalle impostazioni del browser');
+      mostraStato('error', 'Notifiche bloccate', 'Hai negato il permesso. Riattivalo dalle impostazioni del browser');
       return;
     }
     
     if (stato === 'attive') {
-      mostraStato('success', '✅ Notifiche attive', 'Riceverai notifiche anche a sito chiuso');
+      mostraStato('success', 'Notifiche attive', 'Riceverai notifiche anche a sito chiuso');
       await caricaPreferenzeNotifiche();
       preferenzeContainer.style.display = 'block';
       return;
@@ -404,25 +410,18 @@ async function caricaStatoNotifiche() {
     
   } catch(e) {
     console.error('Errore caricamento stato:', e);
-    mostraStato('error', '❌ Errore', 'Impossibile caricare lo stato delle notifiche');
+    mostraStato('error', 'Errore', 'Impossibile caricare lo stato delle notifiche');
   }
 }
 
 function mostraStato(tipo, titolo, descrizione) {
-  const icone = {
-    success: '✅',
-    error: '❌',
-    warning: '⚠️',
-    loading: '⏳'
-  };
   
   statusContainer.innerHTML = `
     <div class="status-badge status-${tipo}">
       <div>
-        <span class="status-icon">${icone[tipo]}</span>
-        <span class="status-text"><strong>${titolo}</strong></span>
+                <span class="status-text"><strong>${escapeHtml(titolo)}</strong></span>
       </div>
-      ${descrizione ? `<small style="margin-top: 5px; opacity: 0.8;">${descrizione}</small>` : ''}
+      ${descrizione ? `<small style="margin-top: 5px; opacity: 0.8;">${escapeHtml(descrizione)}</small>` : ''}
     </div>
   `;
   
@@ -433,16 +432,16 @@ function mostraStato(tipo, titolo, descrizione) {
 if (btnAttiva) {
   btnAttiva.addEventListener('click', async function() {
     btnAttiva.disabled = true;
-    btnAttiva.textContent = '⏳ Attivazione...';
+    btnAttiva.textContent = 'Attivazione...';
     
     const successo = await attivaNotifiche();
     
     if (successo) {
-      alert('✅ Notifiche attivate!');
+      alert('Notifiche attivate!');
       location.reload();
     } else {
       btnAttiva.disabled = false;
-      btnAttiva.textContent = '🔔 Attiva Notifiche Push';
+      btnAttiva.textContent = 'Attiva Notifiche Push';
     }
   });
 }
@@ -467,7 +466,7 @@ async function caricaPreferenzeNotifiche() {
 if (btnSalva) {
   btnSalva.addEventListener('click', async function() {
     btnSalva.disabled = true;
-    btnSalva.textContent = '⏳ Salvataggio...';
+    btnSalva.textContent = 'Salvataggio...';
     
     const preferenze = {
       amicizie: document.getElementById('toggleAmicizie').checked,
@@ -479,13 +478,13 @@ if (btnSalva) {
     const successo = await salvaPreferenze(preferenze);
     
     if (successo) {
-      alert('✅ Preferenze salvate!');
+      alert('Preferenze salvate!');
     } else {
-      alert('❌ Errore nel salvataggio');
+      alert('Errore nel salvataggio');
     }
     
     btnSalva.disabled = false;
-    btnSalva.textContent = '💾 Salva Preferenze';
+    btnSalva.textContent = 'Salva Preferenze';
   });
 }
 
@@ -546,10 +545,4 @@ function initScrollToTop() {
       btn.classList.remove('show');
     }
   });
-}
-
-
-if (['admin', 'beta'].includes(utente?.ruolo)) {
-  document.getElementById('linkBevute').style.display = 'block';
-  document.getElementById('linkAdmin').style.display = 'block';
 }

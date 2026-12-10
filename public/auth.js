@@ -1,5 +1,5 @@
 function mostraLogin() {
-  document.getElementById('formLogin').style.display = 'block';
+  document.getElementById('formLogin').style.display = '';
   document.getElementById('formRegister').style.display = 'none';
   document.querySelectorAll('.tab')[0].classList.add('active');
   document.querySelectorAll('.tab')[1].classList.remove('active');
@@ -7,7 +7,7 @@ function mostraLogin() {
 
 function mostraRegister() {
   document.getElementById('formLogin').style.display = 'none';
-  document.getElementById('formRegister').style.display = 'block';
+  document.getElementById('formRegister').style.display = '';
   document.querySelectorAll('.tab')[0].classList.remove('active');
   document.querySelectorAll('.tab')[1].classList.add('active');
 }

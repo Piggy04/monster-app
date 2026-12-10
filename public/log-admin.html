@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Log Utenti - SW Archive</title>
   <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('tema') || 'light');</script>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="manifest" href="/manifest.json">
 <script>
@@ -15,50 +16,23 @@
 </head>
 <body>
   <!-- ⚡ CARICAMENTO ISTANTANEO TEMA -->
-  <script>
-    (function() {
-      const tema = localStorage.getItem('tema') || 'light';
-      document.documentElement.setAttribute('data-theme', tema);
-    })();
-  </script>
-  <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
-  <span></span>
-  <span></span>
-  <span></span>
-</button>
 
-  <div class="sidebar">
-    <h2>SW Archive</h2>
-    
-    <nav>
-      <a href="collezione.html">La Mia Collezione</a>
-      <a href="chi-siamo.html">ℹ️ Chi Siamo</a>
-      <a href="profilo.html">👤 Profilo</a>
-      <a href="bevute.html">🍺 Monster Bevute</a>
-      <a href="amici.html">👥 Amici</a>
-      <a href="attivita.html">📝 Attività</a>
-      <a href="admin.html">Gestione Contenuti</a>
-      <a href="users.html">👥 Gestione Utenti</a>
-      <a href="log-admin.html" class="active">📊 Log Utenti</a>
-    </nav>
-  </div>
-
-  <div class="main-content">
+  <div role="main" class="main-content">
     <div class="header">
-      <h1>📊 Log Attività Utenti</h1>
+      <h1>Log utenti</h1>
       <p id="nomeUtente"></p>
     </div>
 
     <div class="log-admin-controls">
       <div class="form-group">
-        <label for="filtroUtente">Filtra per Utente:</label>
+        <label for="filtroUtente">Utente</label>
         <select id="filtroUtente" onchange="caricaLogAdmin()">
           <option value="">Tutti gli utenti</option>
         </select>
       </div>
       
       <div class="form-group">
-        <label for="limite">Limite risultati:</label>
+        <label for="limite">Mostra</label>
         <select id="limite" onchange="caricaLogAdmin()">
           <option value="50">50</option>
           <option value="100" selected>100</option>
@@ -73,26 +47,11 @@
     </div>
   </div>
 
-  <!-- THEME DRAWER -->
-  <div class="theme-drawer" id="themeDrawer">
-    <button class="theme-drawer-toggle" onclick="toggleThemeDrawer()">🎨</button>
-    
-    <div class="theme-drawer-content">
-      <h4>Tema</h4>
-      <div class="theme-buttons">
-        <button class="theme-btn light active" onclick="cambiaTema('light')" title="Light"></button>
-        <button class="theme-btn dark" onclick="cambiaTema('dark')" title="Dark"></button>
-        <button class="theme-btn green" onclick="cambiaTema('green')" title="Green"></button>
-        <button class="theme-btn purple" onclick="cambiaTema('purple')" title="Purple"></button>
-      </div>
-    </div>
-  </div>
-
   <script src="config.js"></script>
   <script src="theme.js"></script>
   <script src="sidebar.js"></script>
   <script src="scroll.js"></script>  
-  <script src="utils.js"></script>  <!-- ← AGGIUNGI --> 
+  <script src="utils.js"></script>
   <script src="log-admin.js"></script>
 </body>
 </html>

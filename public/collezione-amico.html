@@ -6,6 +6,7 @@
   <title>Collezione Amico</title>
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('tema') || 'light');</script>
   <link rel="manifest" href="/manifest.json">
 <script>
   if ('serviceWorker' in navigator) {
@@ -14,52 +15,26 @@
 </script>
 </head>
 <body>
-  <script>
-    (function() {
-      const tema = localStorage.getItem('tema') || 'light';
-      document.documentElement.setAttribute('data-theme', tema);
-    })();
-  </script>
-  <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
-  <span></span>
-  <span></span>
-  <span></span>
-</button>
 
-
-  <div class="sidebar">
-    <h2>SW Archive</h2>
-    
-    <nav>
-      <a href="collezione.html">La Mia Collezione</a>
-      <a href="chi-siamo.html">ℹ️ Chi Siamo</a>
-      <a href="profilo.html">👤 Profilo</a>
-      <a href="bevute.html">🍺 Monster Bevute</a>
-      <a href="amici.html">👥 Amici</a>
-      <a href="attivita.html">📝 Attività</a> 
-      <a href="#" onclick="tornaAmici()">← Torna agli Amici</a>
-    </nav>
-  </div>
-<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
-
-  <div class="main-content">
+  <div role="main" class="main-content collezione-amico">
+    <a class="link-indietro" href="amici.html">← Amici</a>
     <div class="header">
-      <h1>Collezione di <span id="nomeAmico"></span></h1>
+      <h1>Lo scaffale di <span id="nomeAmico"></span></h1>
     </div>
 
     <!-- STATISTICHE AMICO -->
     <div class="stats-amico-container">
       <div class="stat-card-amico">
         <span class="stat-value">0</span>
-        <span class="stat-label">Mostri Posseduti</span>
+        <span class="stat-label">mostri</span>
       </div>
       <div class="stat-card-amico">
         <span class="stat-value">0</span>
-        <span class="stat-label">Varianti Possedute</span>
+        <span class="stat-label">varianti</span>
       </div>
       <div class="stat-card-amico">
         <span class="stat-value">0%</span>
-        <span class="stat-label">Completamento</span>
+        <span class="stat-label">completata</span>
       </div>
     </div>
 
@@ -68,21 +43,6 @@
       <p>Caricamento...</p>
     </div>
   </div>
-
- <!-- THEME DRAWER (estraibile) -->
-<div class="theme-drawer" id="themeDrawer">
-  <button class="theme-drawer-toggle" onclick="toggleThemeDrawer()">🎨</button>
-  
-  <div class="theme-drawer-content">
-    <h4>Tema</h4>
-    <div class="theme-buttons">
-      <button class="theme-btn light active" onclick="cambiaTema('light')" title="Light"></button>
-      <button class="theme-btn dark" onclick="cambiaTema('dark')" title="Dark"></button>
-      <button class="theme-btn green" onclick="cambiaTema('green')" title="Green"></button>
-      <button class="theme-btn purple" onclick="cambiaTema('purple')" title="Purple"></button>
-    </div>
-  </div>
-</div>
 <!-- Pulsante torna su -->
 <button class="scroll-to-top" id="scrollToTop" onclick="scrollToTop()">
   ↑
@@ -94,7 +54,7 @@
   <script src="theme.js"></script>
   <script src="sidebar.js"></script>
   <script src="scroll.js"></script>  
-  <script src="utils.js"></script>  <!-- ← AGGIUNGI --> 
+  <script src="utils.js"></script>
   <script src="collezione-amico.js"></script>
 </body>
 </html>

@@ -92,7 +92,7 @@ function aggiungiSelettoreTema() {
   const selector = document.createElement('div');
   selector.className = 'theme-selector';
   selector.innerHTML = `
-    <h4>🎨 Tema</h4>
+    <h4>Tema</h4>
     <div class="theme-buttons">
       <button class="theme-btn light" onclick="cambiaTema('light')" title="Chiaro"></button>
       <button class="theme-btn dark" onclick="cambiaTema('dark')" title="Scuro"></button>

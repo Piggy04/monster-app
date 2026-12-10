@@ -5,6 +5,7 @@ const auth = require('../middleware/auth');
 const PushSubscription = require('../models/PushSubscription');
 
 // Configura VAPID solo se tutte le chiavi esistono
+let vapidConfigurato = false;
 if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
   try {
     webPush.setVapidDetails(
@@ -12,14 +13,36 @@ if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
       process.env.VAPID_PUBLIC_KEY,
       process.env.VAPID_PRIVATE_KEY
     );
+    vapidConfigurato = true;
     console.log('✅ VAPID configurato correttamente');
-  } catch(e) {
+  } catch (e) {
     console.error('❌ Errore configurazione VAPID:', e.message);
   }
 } else {
   console.warn('⚠️ VAPID keys mancanti - notifiche push disabilitate');
 }
-;
+
+const CHIAVI_PREFERENZE = ['amicizie', 'promemoria_bevuta', 'promemoria_collezione', 'milestone'];
+
+// Associa il tipo di notifica alla preferenza che la controlla
+const PREFERENZA_PER_TIPO = {
+  amicizia: 'amicizie',
+  promemoria_bevuta: 'promemoria_bevuta',
+  promemoria_collezione: 'promemoria_collezione',
+  milestone: 'milestone'
+};
+
+function subscriptionValida(body) {
+  if (!body || typeof body.endpoint !== 'string' || !body.keys) return false;
+  if (body.endpoint.length > 2048) return false;
+  try {
+    if (new URL(body.endpoint).protocol !== 'https:') return false;
+  } catch {
+    return false;
+  }
+  return typeof body.keys.p256dh === 'string' && typeof body.keys.auth === 'string' &&
+    body.keys.p256dh.length <= 200 && body.keys.auth.length <= 100;
+}
 
 // GET - Chiave pubblica VAPID
 router.get('/vapid-public-key', (req, res) => {
@@ -29,58 +52,62 @@ router.get('/vapid-public-key', (req, res) => {
 // POST - Salva subscription
 router.post('/subscribe', auth, async (req, res) => {
   try {
+    if (!subscriptionValida(req.body)) {
+      return res.status(400).json({ errore: 'Subscription non valida' });
+    }
+
     const { endpoint, keys } = req.body;
-    
-    // Controlla se esiste già
-    let sub = await PushSubscription.findOne({ 
-      utente_id: req.user.id,
-      endpoint 
-    });
-    
-    if (sub) {
+
+    // Un endpoint appartiene a un solo browser: se era di un altro utente
+    // (es. logout/login sullo stesso dispositivo) lo riassegniamo.
+    const esistente = await PushSubscription.findOne({ endpoint });
+    if (esistente && esistente.utente_id.toString() === req.user.id) {
       return res.json({ messaggio: 'Già iscritto' });
     }
-    
-    // Crea nuova subscription
-    sub = new PushSubscription({
+    if (esistente) {
+      await esistente.deleteOne();
+    }
+
+    // Mantieni le preferenze già scelte dall'utente su altri dispositivi
+    const altra = await PushSubscription.findOne({ utente_id: req.user.id });
+
+    const sub = new PushSubscription({
       utente_id: req.user.id,
       endpoint,
-      keys
+      keys: { p256dh: keys.p256dh, auth: keys.auth },
+      ...(altra ? { preferenze: altra.preferenze } : {})
     });
-    
+
     await sub.save();
-    
-    res.json({ messaggio: 'Notifiche attivate!', subscription: sub });
-  } catch(e) {
+
+    res.json({ messaggio: 'Notifiche attivate!' });
+  } catch (e) {
     console.error('Errore subscribe:', e);
-    res.status(500).json({ errore: e.message });
+    res.status(500).json({ errore: 'Errore attivazione notifiche' });
   }
 });
 
-// PUT - Aggiorna preferenze
+// PUT - Aggiorna preferenze (su tutti i dispositivi dell'utente)
 router.put('/preferenze', auth, async (req, res) => {
   try {
-    const { amicizie, promemoria_bevuta, promemoria_collezione, milestone } = req.body;
-    
-    const sub = await PushSubscription.findOne({ utente_id: req.user.id });
-    
-    if (!sub) {
+    const aggiornamento = {};
+    for (const chiave of CHIAVI_PREFERENZE) {
+      if (typeof req.body[chiave] === 'boolean') {
+        aggiornamento[`preferenze.${chiave}`] = req.body[chiave];
+      }
+    }
+
+    const risultato = await PushSubscription.updateMany({ utente_id: req.user.id }, { $set: aggiornamento });
+
+    if (risultato.matchedCount === 0) {
       return res.status(404).json({ errore: 'Subscription non trovata' });
     }
-    
-    sub.preferenze = {
-      amicizie: amicizie !== undefined ? amicizie : sub.preferenze.amicizie,
-      promemoria_bevuta: promemoria_bevuta !== undefined ? promemoria_bevuta : sub.preferenze.promemoria_bevuta,
-      promemoria_collezione: promemoria_collezione !== undefined ? promemoria_collezione : sub.preferenze.promemoria_collezione,
-      milestone: milestone !== undefined ? milestone : sub.preferenze.milestone
-    };
-    
-    await sub.save();
-    
+
+    const sub = await PushSubscription.findOne({ utente_id: req.user.id });
     res.json({ messaggio: 'Preferenze aggiornate', preferenze: sub.preferenze });
-  } catch(e) {
+  } catch (e) {
     console.error('Errore preferenze:', e);
-    res.status(500).json({ errore: e.message });
+    res.status(500).json({ errore: 'Errore aggiornamento preferenze' });
   }
 });
 
@@ -88,9 +115,9 @@ router.put('/preferenze', auth, async (req, res) => {
 router.get('/preferenze', auth, async (req, res) => {
   try {
     const sub = await PushSubscription.findOne({ utente_id: req.user.id });
-    
+
     if (!sub) {
-      return res.json({ 
+      return res.json({
         attive: false,
         preferenze: {
           amicizie: true,
@@ -100,53 +127,51 @@ router.get('/preferenze', auth, async (req, res) => {
         }
       });
     }
-    
-    res.json({ 
+
+    res.json({
       attive: true,
-      preferenze: sub.preferenze 
+      preferenze: sub.preferenze
     });
-  } catch(e) {
-    res.status(500).json({ errore: e.message });
+  } catch (e) {
+    console.error('Errore lettura preferenze:', e);
+    res.status(500).json({ errore: 'Errore lettura preferenze' });
   }
 });
 
-// POST - Invia notifica (helper interno)
+// Invia una notifica a tutti i dispositivi dell'utente (helper interno)
 async function inviaNotifica(utenteId, titolo, corpo, tipo) {
-  try {
-    const sub = await PushSubscription.findOne({ utente_id: utenteId });
-    
-    if (!sub) return false;
-    
-    // Controlla preferenze
-    if (tipo === 'amicizia' && !sub.preferenze.amicizie) return false;
-    if (tipo === 'promemoria_bevuta' && !sub.preferenze.promemoria_bevuta) return false;
-    if (tipo === 'promemoria_collezione' && !sub.preferenze.promemoria_collezione) return false;
-    if (tipo === 'milestone' && !sub.preferenze.milestone) return false;
-    
-    const payload = JSON.stringify({
-      title: titolo,
-      body: corpo,
-      icon: '/icon-192.png',
-      badge: '/badge-72.png',
-      data: { tipo }
-    });
-    
-    await webPush.sendNotification({
-      endpoint: sub.endpoint,
-      keys: sub.keys
-    }, payload);
-    
-    return true;
-  } catch(e) {
-    console.error('Errore invio notifica:', e);
-    
-    // Se subscription non valida, elimina
-    if (e.statusCode === 410) {
-      await PushSubscription.deleteOne({ utente_id: utenteId });
+  if (!vapidConfigurato) return false;
+
+  const subs = await PushSubscription.find({ utente_id: utenteId });
+  if (subs.length === 0) return false;
+
+  const preferenza = PREFERENZA_PER_TIPO[tipo];
+  if (preferenza && !subs[0].preferenze[preferenza]) return false;
+
+  const payload = JSON.stringify({
+    title: titolo,
+    body: corpo,
+    icon: '/logo.png',
+    badge: '/favicon.png',
+    data: { tipo }
+  });
+
+  let inviata = false;
+  for (const sub of subs) {
+    try {
+      await webPush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, payload);
+      inviata = true;
+    } catch (e) {
+      // Subscription scaduta o revocata: rimuovi solo quella
+      if (e.statusCode === 404 || e.statusCode === 410) {
+        await PushSubscription.deleteOne({ _id: sub._id });
+      } else {
+        console.error('Errore invio notifica:', e.statusCode || e.message);
+      }
     }
-    
-    return false;
   }
+
+  return inviata;
 }
 
 module.exports = { router, inviaNotifica };

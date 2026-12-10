@@ -6,6 +6,7 @@
   <title>Admin Panel</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('tema') || 'light');</script>
   <link rel="manifest" href="/manifest.json">
   <script>
     if ('serviceWorker' in navigator) {
@@ -14,61 +15,33 @@
   </script>
 </head>
 <body>
-  
-<script>
-(function() {
-  const tema = localStorage.getItem('tema') || 'light';
-  document.documentElement.setAttribute('data-theme', tema);
-})();
-</script>
 
-<button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
-  <span></span>
-  <span></span>
-  <span></span>
-</button>
-
-<div class="sidebar">
-  <h2>SW Archive</h2>
-  <nav>
-    <a href="collezione.html">La Mia Collezione</a>
-    <a href="chi-siamo.html">ℹ️ Chi Siamo</a>
-    <a href="profilo.html">👤 Profilo</a>
-    <a href="bevute.html">🍺 Monster Bevute</a>
-    <a href="amici.html">👥 Amici</a>
-    <a href="attivita.html">📝 Attività</a> 
-    <a href="admin.html" class="active">Gestione Contenuti</a>
-    <a href="users.html">👥 Gestione Utenti</a>
-    <a href="log-admin.html">📊 Log Utenti</a>
-  </nav>
-</div>
-
-<div class="main-content">
+<div role="main" class="main-content">
   <div class="header">
     <div>
-      <h1>Pannello Amministrazione</h1>
-      <p class="admin-badge">👑 Admin</p>
+      <h1>Contenuti</h1>
+      <p>Categorie, lattine e varianti che tutti vedono nella collezione.</p>
     </div>
   </div>
 
   <div id="accessoNegato" style="display:none;">
     <div class="card">
-      <h2 style="color: #e74c3c;">🚫 Accesso Negato</h2>
+      <h2>Accesso riservato</h2>
       <p>Solo gli amministratori possono accedere a questa pagina.</p>
-      <a href="collezione.html" style="color: #3498db;">← Torna alla Collezione</a>
+      <a href="collezione.html" class="link-indietro">← La mia collezione</a>
     </div>
   </div>
 
   <div id="adminContent">
     <div class="admin-tabs">
-      <button class="admin-tab active" onclick="mostraTab('aggiungi')">➕ Aggiungi</button>
-      <button class="admin-tab" onclick="mostraTab('gestisci')">✏️ Gestisci</button>
+      <button class="admin-tab active" onclick="mostraTab('aggiungi')">Aggiungi</button>
+      <button class="admin-tab" onclick="mostraTab('gestisci')">Modifica ed elimina</button>
     </div>
 
     <div id="tabAggiungi" class="tab-content">
   <div class="admin-grid">
     <div class="card">
-      <h3>➕ Aggiungi Categoria</h3>
+      <h3>Nuova categoria</h3>
       <form id="formCategoria">
         <input type="text" id="nomeCategoria" placeholder="Nome categoria (es: Ultra)" required>
         <input type="number" id="ordineCategoria" placeholder="Ordine" value="0">
@@ -78,7 +51,7 @@
     </div>
 
     <div class="card">
-      <h3>🥤 Aggiungi Lattina</h3>
+      <h3>Nuova lattina</h3>
       <form id="formLattina">
         <select id="categoriaLattina" required>
           <option value="">Seleziona categoria</option>
@@ -91,7 +64,7 @@
     </div>
 
     <div class="card">
-      <h3>🎨 Aggiungi Variante</h3>
+      <h3>Nuova variante</h3>
       <form id="formVariante">
         <select id="categoriaVariante" required onchange="caricaLattineVariante()">
           <option value="">Seleziona categoria</option>
@@ -121,7 +94,7 @@
     <input 
       type="text" 
       id="ricercaAdmin" 
-      placeholder="🔍 Cerca per nome..."
+      placeholder="Cerca per nome" type="search"
       oninput="filtraAdmin()"
     >
     
@@ -138,7 +111,7 @@
   </div>
   
   <div class="gestione-container" id="gestioneContainer">
-    <p style="text-align:center;padding:40px;">⏳ Caricamento...</p>
+    <p class="no-results">Caricamento…</p>
   </div>
 </div>
 
@@ -146,7 +119,7 @@
 <!-- Modal Modifica -->
 <div id="modalModifica" class="modal">
   <div class="modal-content">
-    <span class="close" onclick="chiudiModal()">&times;</span>
+    <button type="button" class="close" onclick="chiudiModal()" aria-label="Chiudi">&times;</button>
     <h2 id="modalTitolo">Modifica</h2>
     
     <form id="formModifica">
@@ -181,25 +154,10 @@
     </form>
 
     <div id="uploadForm" class="upload-form" style="display:none;">
-      <h3>📷 Immagine</h3>
+      <h3>Immagine</h3>
       <input type="url" id="uploadImage" placeholder="Inserisci URL immagine (https://...)">
       <button type="button" onclick="salvaImmagine()">Salva Immagine</button>
       <img id="previewImage" class="upload-preview" style="display:none;">
-    </div>
-  </div>
-</div>
-
-
-<!-- Theme Drawer -->
-<div class="theme-drawer" id="themeDrawer">
-  <button class="theme-drawer-toggle" onclick="toggleThemeDrawer()">🎨</button>
-  <div class="theme-drawer-content">
-    <h4>Tema</h4>
-    <div class="theme-buttons">
-      <button class="theme-btn light active" onclick="cambiaTema('light')" title="Light"></button>
-      <button class="theme-btn dark" onclick="cambiaTema('dark')" title="Dark"></button>
-      <button class="theme-btn green" onclick="cambiaTema('green')" title="Green"></button>
-      <button class="theme-btn purple" onclick="cambiaTema('purple')" title="Purple"></button>
     </div>
   </div>
 </div>

@@ -11,40 +11,21 @@ const ruolo = localStorage.getItem('ruolo');
 let deferredPrompt;
 
 document.addEventListener('DOMContentLoaded', () => {
-  console.log('✅ DOMContentLoaded');
+  console.log('DOMContentLoaded');
 
   // UTENTE
   const nomeElement = document.getElementById('nomeUtente');
   if (nomeElement) {
     let badgeHtml = '';
-    if (ruolo === 'admin') badgeHtml = '<span class="role-badge role-admin">ADMIN</span>';
-    else if (ruolo === 'beta') badgeHtml = '<span class="role-badge role-beta">BETA TESTER</span>';
-    nomeElement.innerHTML = `Ciao, ${username}! ${badgeHtml}`;
-  }
-
-  // ADMIN LINKS
-  if (ruolo === 'admin') {
-    ['linkAdmin', 'linkUsers', 'linkLogAdmin'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = 'block';
-    });
-  }
-
-  // SCROLL TO TOP
-  const scrollBtn = document.getElementById('scrollToTop');
-  if (scrollBtn) {
-    console.log('✅ Scroll button OK');
-    scrollBtn.style.display = 'none';
-    window.addEventListener('scroll', () => {
-      scrollBtn.style.display = window.scrollY > 300 ? 'block' : 'none';
-    });
-    scrollBtn.onclick = () => window.scrollTo({top: 0, behavior: 'smooth'});
+    if (ruolo === 'admin') badgeHtml = '<span class="role-badge role-admin">Admin</span>';
+    else if (ruolo === 'beta') badgeHtml = '<span class="role-badge role-beta">Beta tester</span>';
+    nomeElement.innerHTML = `Ciao, ${escapeHtml(username)}! ${badgeHtml}`;
   }
 
   // PWA INSTALL
   const installButton = document.getElementById('installButton');
   window.addEventListener('beforeinstallprompt', (e) => {
-    console.log('✅ App installabile!');
+    console.log('App installabile!');
     e.preventDefault();
     deferredPrompt = e;
     if (installButton) installButton.style.display = 'block';
@@ -62,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   window.addEventListener('appinstalled', () => {
-    console.log('✅ App installata!');
+    console.log('App installata!');
     if (installButton) installButton.style.display = 'none';
     deferredPrompt = null;
   });
@@ -112,7 +93,7 @@ async function caricaCollezione() {
     datiCollezione = await response.json();
     localStorage.setItem(cacheKey, JSON.stringify(datiCollezione));
     localStorage.setItem(cacheTimeKey, Date.now().toString());
-    console.log('✅ Dati salvati in cache');
+    console.log('Dati salvati in cache');
     
     inizializzaFiltri(datiCollezione);
     mostraCollezione(datiCollezione);
@@ -126,7 +107,7 @@ async function caricaCollezione() {
 function invalidaCache() {
   localStorage.removeItem('collezione-cache');
   localStorage.removeItem('collezione-timestamp');
-  console.log('🗑️ Cache invalidata');
+  console.log('Cache invalidata');
 }
 
 function inizializzaFiltri(categorie) {
@@ -145,7 +126,7 @@ function inizializzaFiltri(categorie) {
         checked
         onchange="applicaFiltri()"
       >
-      <label for="cat_${categoria._id}">${categoria.nome}</label>
+      <label for="cat_${categoria._id}">${escapeHtml(categoria.nome)}</label>
     `;
     container.appendChild(div);
   });
@@ -231,66 +212,32 @@ function mostraCollezione(dati) {
   container.innerHTML = '';
 
   if (dati.length === 0) {
-    container.innerHTML = '<p class="no-results">Nessuna lattina trovata.</p>';
+    container.innerHTML = '<p class="no-results">Nessuna lattina corrisponde ai filtri. Prova a cambiare ricerca o categorie.</p>';
     return;
   }
 
   dati.forEach(categoria => {
-    const divCategoria = document.createElement('div');
+    const divCategoria = document.createElement('section');
     divCategoria.className = 'categoria';
     divCategoria.id = `categoria-${categoria._id}`;
 
+    let possedute = 0;
+    let totali = 0;
     let htmlLattine = '';
 
     categoria.lattine.forEach(lattina => {
-      let htmlVarianti = '';
+      const nPossedute = lattina.varianti.filter(v => v.posseduta).length;
+      possedute += nPossedute;
+      totali += lattina.varianti.length;
 
-      lattina.varianti.forEach(variante => {
-        const checked = variante.posseduta ? 'checked' : '';
-        const statoToggle = variante.stato === 'piena' ? 'piena' : 'vuota';
-        const disabledToggle = !variante.posseduta ? 'disabled' : '';
-        const classPosseduta = variante.posseduta ? 'variante-posseduta' : '';
-        
-        const imgHtml = variante.immagine ? 
-  `<img src="${variante.immagine}" alt="${variante.nome}" class="variante-img" onclick="apriModalImmagine('${variante.immagine}')">` : 
-  '<div class="variante-img-placeholder">📷</div>';
+      const htmlVarianti = lattina.varianti.map(variante => htmlVariante(variante)).join('');
 
-
-htmlVarianti += `
-  <div class="variante ${classPosseduta}" data-id="${variante._id}">
-    <!-- NOME IN ALTO -->
-    <div class="variante-nome">${variante.nome}</div>
-    
-    <!-- IMMAGINE CENTRATA -->
-    <div class="variante-immagine">
-      ${imgHtml}
-    </div>
-    
-    <!-- SPUNTA SOPRA SWITCH -->
-    <div class="variante-checkbox">
-      <input type="checkbox" id="check-${variante._id}" ${checked} onchange="toggleVariante('${variante._id}')">
-      <label for="check-${variante._id}">Posseduta</label>
-    </div>
-    
-    <!-- SWITCH VUOTA/PIENA SOTTO -->
-    <div class="variante-switch">
-      <div class="stato-toggle ${disabledToggle}" id="toggle-${variante._id}">
-        <label class="switch">
-          <input type="checkbox" ${variante.stato === 'piena' ? 'checked' : ''} ${disabledToggle} onchange="cambiaStato('${variante._id}', this.checked)">
-          <span class="slider ${statoToggle}"></span>
-        </label>
-      </div>
-    </div>
-  </div>
-`;
-
-
-
-      });
-
-            htmlLattine += `
+      htmlLattine += `
         <div class="lattina">
-          <h3>${lattina.nome}</h3>
+          <div class="lattina-testa">
+            <h3>${escapeHtml(lattina.nome)}</h3>
+            <span class="lattina-conteggio">${nPossedute}/${lattina.varianti.length}</span>
+          </div>
           <div class="varianti-shelf-wrapper">
             <div class="varianti-shelf">
               ${htmlVarianti}
@@ -298,18 +245,15 @@ htmlVarianti += `
           </div>
         </div>
       `;
-
     });
 
     divCategoria.innerHTML = `
-      <div class="categoria-header" onclick="toggleCategoria('${categoria._id}')">
-        <h2>
-          <span class="toggle-icon" id="icon-${categoria._id}">▼</span>
-          ${categoria.nome}
-        </h2>
-        <span class="categoria-count">${categoria.lattine.length} lattine</span>
-      </div>
-      <div class="categoria-content">
+      <button type="button" class="categoria-header" onclick="toggleCategoria('${categoria._id}')" aria-expanded="true" aria-controls="contenuto-${categoria._id}">
+        <span class="toggle-icon" id="icon-${categoria._id}" aria-hidden="true"></span>
+        <h2>${escapeHtml(categoria.nome)}</h2>
+        <span class="categoria-count">${possedute} di ${totali}</span>
+      </button>
+      <div class="categoria-content" id="contenuto-${categoria._id}">
         ${htmlLattine}
       </div>
     `;
@@ -318,17 +262,44 @@ htmlVarianti += `
   });
 }
 
+// Una lattina sullo scaffale: a colori se la possiedi, sagoma tratteggiata se manca
+function htmlVariante(variante) {
+  const id = variante._id;
+  const posseduta = !!variante.posseduta;
+  const piena = variante.stato === 'piena';
+  const src = urlSicuro(variante.immagine);
+
+  const imgHtml = src
+    ? `<img src="${escapeHtml(src)}" alt="" class="variante-img" loading="lazy" onclick="apriModalImmagine(${jsArg(src)})">`
+    : '<div class="variante-img-placeholder" aria-hidden="true"></div>';
+
+  return `
+    <div class="variante ${posseduta ? 'variante-posseduta' : ''}" data-id="${escapeHtml(id)}">
+      <div class="variante-immagine">${imgHtml}</div>
+      <div class="variante-nome">${escapeHtml(variante.nome)}</div>
+      <div class="variante-controlli">
+        <label class="chip-possesso" for="check-${escapeHtml(id)}">
+          <input type="checkbox" id="check-${escapeHtml(id)}" ${posseduta ? 'checked' : ''} onchange="toggleVariante(${jsArg(id)})">
+          <span>Ce l'ho</span>
+        </label>
+        <div class="stato-toggle ${posseduta ? '' : 'disabled'}" id="toggle-${escapeHtml(id)}">
+          <label class="switch" title="Lattina piena o vuota">
+            <input type="checkbox" ${piena ? 'checked' : ''} ${posseduta ? '' : 'disabled'} onchange="cambiaStato(${jsArg(id)}, this.checked)" aria-label="Piena">
+            <span class="slider ${piena ? 'piena' : 'vuota'}"></span>
+          </label>
+          <span class="stato-label" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function toggleCategoria(categoriaId) {
   const categoria = document.getElementById(`categoria-${categoriaId}`);
-  const icon = document.getElementById(`icon-${categoriaId}`);
   
-  if (categoria.classList.contains('collapsed')) {
-    categoria.classList.remove('collapsed');
-    icon.textContent = '▼';
-  } else {
-    categoria.classList.add('collapsed');
-    icon.textContent = '▶';
-  }
+  const chiusa = categoria.classList.toggle('collapsed');
+  const bottone = categoria.querySelector('.categoria-header');
+  if (bottone) bottone.setAttribute('aria-expanded', String(!chiusa));
 }
 
 async function toggleVariante(varianteId) {
@@ -361,11 +332,11 @@ async function toggleVariante(varianteId) {
       const toggleInput = toggle.querySelector('input[type="checkbox"]');
       
       if (posseduta) {
-        varianteCard.classList.add('variante-posseduta');
+        varianteCard.classList.add('variante-posseduta', 'appena-aggiunta');
         toggle.classList.remove('disabled');
         toggleInput.disabled = false;
       } else {
-        varianteCard.classList.remove('variante-posseduta');
+        varianteCard.classList.remove('variante-posseduta', 'appena-aggiunta');
         toggle.classList.add('disabled');
         toggleInput.disabled = true;
         toggleInput.checked = false;
@@ -446,8 +417,7 @@ async function caricaStatistiche() {
     });
     
     if (response.ok) {
-      const data = await response.json();
-      console.log('Statistiche:', data);
+      mostraContatore(await response.json());
     } else {
       console.error('Errore statistiche:', response.status);
     }
@@ -474,8 +444,28 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// Contatore nell'intestazione: una tacca per ogni variante, piena se la possiedi
+function mostraContatore(stats) {
+  const box = document.getElementById('contatoreCollezione');
+  if (!box) return;
 
-if (['admin', 'beta'].includes(utente?.ruolo)) {
-  document.getElementById('linkBevute').style.display = 'block';
-  document.getElementById('linkAdmin').style.display = 'block';
+  const totali = Number(stats.variantiTotali) || 0;
+  const possedute = Math.min(Number(stats.variantiPossedute) || 0, totali);
+
+  const tacche = document.getElementById('contatoreTacche');
+  tacche.innerHTML = '';
+  for (let i = 0; i < totali; i++) {
+    const t = document.createElement('span');
+    if (i < possedute) {
+      t.className = 'piena';
+      t.style.setProperty('--i', Math.round(i * Math.min(30, 900 / Math.max(possedute, 1))));
+    }
+    tacche.appendChild(t);
+  }
+
+  document.getElementById('contatoreVarianti').textContent = possedute;
+  document.getElementById('contatoreTotale').textContent = totali;
+  document.getElementById('contatoreMostri').textContent =
+    `${stats.mostriPosseduti || 0} mostri su ${stats.mostriTotali || 0}`;
+  box.hidden = false;
 }

@@ -1,50 +1,74 @@
-const CACHE_NAME = 'monster-v1';
+// Cambia la versione per scartare la cache vecchia dopo un aggiornamento
+const CACHE_NAME = 'sw-archive-v2';
 const urlsToCache = [
   '/',
+  '/index.html',
   '/collezione.html',
+  '/collezione-amico.html',
   '/amici.html',
-  '/statistiche.html',
   '/attivita.html',
-  '/impostazioni.html',
-  '/admin.html',
-  '/users.html',
-  '/chi-siamo.html',
   '/bevute.html',
+  '/profilo.html',
+  '/chi-siamo.html',
   '/style.css',
   '/config.js',
   '/theme.js',
+  '/sidebar.js',
+  '/utils.js',
+  '/scroll.js',
+  '/auth.js',
   '/collezione.js',
-  '/amici.js'
+  '/collezione-amico.js',
+  '/amici.js',
+  '/attivita.js',
+  '/bevute.js',
+  '/profilo.js',
+  '/chi-siamo.js',
+  '/notifications.js',
+  '/fonts/barlow-latin-400-normal.woff2',
+  '/fonts/barlow-latin-500-normal.woff2',
+  '/fonts/barlow-latin-600-normal.woff2',
+  '/fonts/barlow-latin-700-normal.woff2',
+  '/fonts/barlow-condensed-latin-700-normal.woff2',
+  '/fonts/barlow-condensed-latin-800-normal.woff2'
 ];
 
-// Installazione - cache i file
+// Installazione: salva i file per l'uso offline (un file mancante non blocca tutto)
 self.addEventListener('install', event => {
-  console.log('✅ SW: Install');
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => {
-        console.log('✅ Cache aperta');
-        return cache.addAll(urlsToCache);
-      })
+      .then(cache => Promise.allSettled(urlsToCache.map(url => cache.add(url))))
       .then(() => self.skipWaiting())
   );
 });
 
-// Attivazione
+// Attivazione: elimina le cache delle versioni precedenti
 self.addEventListener('activate', event => {
-  console.log('✅ SW: Activate');
   event.waitUntil(
-    clients.claim()
+    caches.keys()
+      .then(nomi => Promise.all(nomi.filter(n => n !== CACHE_NAME).map(n => caches.delete(n))))
+      .then(() => self.clients.claim())
   );
 });
 
-// Fetch - cache first
+// Fetch: prima la rete (così gli aggiornamenti arrivano subito), cache se offline.
+// Le chiamate API e le richieste verso altri domini non passano dalla cache.
 self.addEventListener('fetch', event => {
+  const url = new URL(event.request.url);
+  if (event.request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) {
+    return;
+  }
+
   event.respondWith(
-    caches.match(event.request)
-      .then(response => {
-        return response || fetch(event.request);
+    fetch(event.request)
+      .then(risposta => {
+        if (risposta.ok) {
+          const copia = risposta.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copia));
+        }
+        return risposta;
       })
+      .catch(() => caches.match(event.request).then(r => r || caches.match('/index.html')))
   );
 });
 

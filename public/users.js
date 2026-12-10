@@ -12,12 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
     nomeElement.textContent = `Ciao, ${username}!`;
   }
 
-  console.log('👤 Username:', username);
-  console.log('👮 Ruolo:', ruolo);
-  console.log('🔑 Token:', token ? 'Present' : 'Missing');
-
   if (ruolo !== 'admin') {
-    console.log('❌ Non sei admin! Ruolo:', ruolo);
+    console.log('Non sei admin! Ruolo:', ruolo);
     const accessoNegato = document.getElementById('accessoNegato');
     const usersContent = document.getElementById('usersContent');
     if (accessoNegato) accessoNegato.style.display = 'block';
@@ -29,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
   caricaTema();
   if (ruolo === 'admin') {
     caricaUtenti();
-    // ⬇️ AGGIUNGI: Aggiorna ogni 30 secondi
+    // Aggiorna ogni 30 secondi
     setInterval(caricaUtenti, 30000);
   }
 });
@@ -120,10 +116,10 @@ async function caricaUtenti() {
     
     mostraUtenti(utenti);
   } catch (err) {
-    console.error('❌ Errore caricamento:', err);
+    console.error('Errore caricamento:', err);
     const tbody = document.querySelector('#tabellaUtenti tbody');
     if (tbody) {
-      tbody.innerHTML = `<tr><td colspan="6">❌ Errore: ${err.message}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6">Errore: ${escapeHtml(err.message)}</td></tr>`;
     }
   }
 }
@@ -157,7 +153,7 @@ function mostraUtenti(utenti) {
       roleText = 'Beta Tester';
     }
     
-    // ⬇️ AGGIUNGI: Calcola stato online
+    // Stato online
     const isOnline = utente.isOnline || false;
     const statusDot = `<span class="status-dot ${isOnline ? 'online' : 'offline'}"></span>`;
     const statusText = utente.testoStato || 'Mai connesso';
@@ -165,24 +161,24 @@ function mostraUtenti(utenti) {
     tr.innerHTML = `
       <td>
         ${statusDot}
-        ${utente.username}
+        ${escapeHtml(utente.username)}
       </td>
-      <td>${utente.email}</td>
+      <td>${escapeHtml(mostraEmail(utente.email))}</td>
       <td>
         <span class="role-badge ${roleBadgeClass}">${roleText}</span>
       </td>
       <td>
-        <small style="color: #888;">${statusText}</small>
+        <small style="color: #888;">${escapeHtml(statusText)}</small>
       </td>
       <td>
-        <select class="select-ruolo" onchange="cambiaRuolo('${utente._id}', this.value)">
+        <select class="select-ruolo" onchange="cambiaRuolo(${jsArg(utente._id)}, this.value)">
           <option value="user" ${utente.ruolo === 'user' ? 'selected' : ''}>User</option>
           <option value="beta" ${utente.ruolo === 'beta' ? 'selected' : ''}>Beta Tester</option>
           <option value="admin" ${utente.ruolo === 'admin' ? 'selected' : ''}>Admin</option>
         </select>
       </td>
       <td>
-        <button class="btn-delete btn-mini" onclick="eliminaUtente('${utente._id}', '${utente.username}')">🗑️ Elimina</button>
+        <button class="btn-delete btn-mini" onclick="eliminaUtente(${jsArg(utente._id)}, ${jsArg(utente.username)})">Elimina</button>
       </td>
     `;
     tbody.appendChild(tr);
@@ -209,12 +205,12 @@ async function cambiaRuolo(userId, nuovoRuolo) {
       caricaUtenti();
     } else {
       const data = await response.json();
-      console.error('❌ Errore:', data);
+      console.error('Errore:', data);
       alert(data.errore || 'Errore cambio ruolo');
       caricaUtenti();
     }
   } catch (err) {
-    console.error('❌ Errore cambio ruolo:', err);
+    console.error('Errore cambio ruolo:', err);
     alert('Errore cambio ruolo');
     caricaUtenti();
   }
@@ -227,7 +223,7 @@ async function eliminaUtente(id, username) {
   }
   
   try {
-    console.log('🗑️ Eliminazione utente:', id);
+    console.log('Eliminazione utente:', id);
     
     const response = await fetch(`${API_URL}/users/${id}`, {
       method: 'DELETE',
@@ -240,18 +236,17 @@ async function eliminaUtente(id, username) {
       caricaUtenti();
     } else {
       const data = await response.json();
-      console.error('❌ Errore:', data);
+      console.error('Errore:', data);
       alert(data.errore || 'Errore eliminazione');
     }
   } catch (errore) {
-    console.error('❌ Errore eliminazione:', errore);
+    console.error('Errore eliminazione:', errore);
     alert('Errore eliminazione');
   }
 }
 
-
-
-if (['admin', 'beta'].includes(utente?.ruolo)) {
-  document.getElementById('linkBevute').style.display = 'block';
-  document.getElementById('linkAdmin').style.display = 'block';
+// Le email segnaposto degli utenti registrati senza email non vengono mostrate
+function mostraEmail(email) {
+  if (!email || email.endsWith('@noemail.invalid') || email.endsWith('@temp.com')) return '—';
+  return email;
 }

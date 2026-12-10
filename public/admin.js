@@ -1,5 +1,3 @@
-console.log('ADMIN.JS LOADED');
-
 const token = localStorage.getItem('token');
 const ruolo = localStorage.getItem('ruolo');
 
@@ -8,14 +6,6 @@ if (!token) window.location.href = 'index.html';
 let categorie = [];
 let datiGestioneOriginali = [];
 
-function escapeHtml(str) {
-  return (str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
 
 function mostraTab(tab) {
   document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
@@ -33,7 +23,7 @@ function mostraTab(tab) {
 
 async function caricaGestione() {
   const container = document.getElementById('gestioneContainer');
-  container.innerHTML = '<p style="text-align:center;padding:40px;">⏳ Caricamento...</p>';
+  container.innerHTML = '<p class="no-results">Caricamento…</p>';
 
   try {
     const res = await fetch(API_URL + '/collezione/completa', {
@@ -87,7 +77,7 @@ async function caricaGestione() {
     mostraGestione(datiFlat);
   } catch (e) {
     console.error('Errore:', e);
-    container.innerHTML = '<p class="no-results">❌ ' + e.message + '</p>';
+    container.innerHTML = '<p class="no-results">' + escapeHtml(e.message) + '</p>';
   }
 }
 
@@ -140,20 +130,20 @@ function mostraGestione(dati) {
   const container = document.getElementById('gestioneContainer');
 
   if (!dati || dati.length === 0) {
-    container.innerHTML = '<p class="no-results">🔍 Nessun risultato</p>';
+    container.innerHTML = '<p class="no-results">Nessun risultato</p>';
     return;
   }
 
   let html = '';
 
   dati.forEach(item => {
-    const icona = { categoria: '📁', lattina: '🥤', variante: '🎨' }[item.tipo] || '📦';
+    const icona = { categoria: 'Categoria', lattina: 'Lattina', variante: 'Variante' }[item.tipo] || '';
 
     let infoParent = '';
     if (item.tipo === 'lattina' && item.categoria) {
-      infoParent = '<span class="parent-info">📁 ' + escapeHtml(item.categoria.nome) + '</span>';
+      infoParent = '<span class="parent-info">' + escapeHtml(item.categoria.nome) + '</span>';
     } else if (item.tipo === 'variante' && item.categoria && item.lattina) {
-      infoParent = '<span class="parent-info">📁 ' + escapeHtml(item.categoria.nome) + ' → 🥤 ' + escapeHtml(item.lattina.nome) + '</span>';
+      infoParent = '<span class="parent-info">' + escapeHtml(item.categoria.nome) + ' › ' + escapeHtml(item.lattina.nome) + '</span>';
     }
 
     html += '<div class="gestione-item ' + item.tipo + '">';
@@ -161,11 +151,11 @@ function mostraGestione(dati) {
     html += '<div class="gestione-title">';
     html += '<span class="tipo-icon">' + icona + '</span>';
     html += '<h4>' + escapeHtml(item.nome) + '</h4>';
-    html += '<span class="ordine-badge">ord: ' + (item.ordine || 0) + '</span>';
+    html += '<span class="ordine-badge">ord: ' + (Number(item.ordine) || 0) + '</span>';
     html += '</div>';
     html += '<div class="gestione-actions">';
-    html += '<button class="btn-edit btn-icon" onclick="modificaItem(\'' + item._id + '\', \'' + escapeHtml(item.nome).replace(/'/g, "\\'") + '\', ' + (item.ordine || 0) + ', \'' + item.tipo + '\')" title="Modifica">✏️</button>';
-    html += '<button class="btn-delete btn-icon" onclick="eliminaItem(\'' + item._id + '\', \'' + item.tipo + '\')" title="Elimina">🗑️</button>';
+    html += '<button class="btn-edit btn-icon" onclick="modificaItem(' + jsArg(item._id) + ', ' + jsArg(item.nome) + ', ' + (Number(item.ordine) || 0) + ', ' + jsArg(item.tipo) + ')" title="Modifica">Modifica</button>';
+    html += '<button class="btn-delete btn-icon" onclick="eliminaItem(' + jsArg(item._id) + ', ' + jsArg(item.tipo) + ')" title="Elimina">Elimina</button>';
     html += '</div>';
     html += '</div>';
 
@@ -189,15 +179,15 @@ async function eliminaItem(id, tipo) {
     });
 
     if (res.ok) {
-      alert('✅ Eliminato!');
+      alert('Eliminato!');
       caricaGestione();
       caricaCategorie();
     } else {
       const err = await res.json().catch(() => ({}));
-      alert(err.errore || '❌ Errore eliminazione');
+      alert(err.errore || 'Errore eliminazione');
     }
   } catch (e) {
-    alert('❌ Errore: ' + e.message);
+    alert('Errore: ' + e.message);
   }
 }
 
@@ -339,19 +329,19 @@ async function salvaImmagine() {
       if (res.ok) {
         preview.src = immagineUrl;
         preview.style.display = 'block';
-        alert('✅ Immagine salvata!');
+        alert('Immagine salvata!');
         caricaGestione();
       } else {
-        alert('❌ Errore salvataggio');
+        alert('Errore salvataggio');
       }
     } catch (e) {
-      alert('❌ Errore: ' + e.message);
+      alert('Errore: ' + e.message);
     }
   };
 
   img.onerror = function() {
     preview.style.display = 'none';
-    alert('❌ URL non valido');
+    alert('URL non valido');
   };
 
   img.src = immagineUrl;
@@ -373,17 +363,17 @@ async function caricaCategorie() {
 
     if (sel1) {
       sel1.innerHTML = '<option value="">Seleziona categoria</option>';
-      categorie.forEach(c => sel1.innerHTML += '<option value="' + c._id + '">' + c.nome + '</option>');
+      categorie.forEach(c => sel1.innerHTML += '<option value="' + escapeHtml(c._id) + '">' + escapeHtml(c.nome) + '</option>');
     }
 
     if (sel2) {
       sel2.innerHTML = '<option value="">Seleziona categoria</option>';
-      categorie.forEach(c => sel2.innerHTML += '<option value="' + c._id + '">' + c.nome + '</option>');
+      categorie.forEach(c => sel2.innerHTML += '<option value="' + escapeHtml(c._id) + '">' + escapeHtml(c.nome) + '</option>');
     }
 
     if (selCategoriaModifica) {
       selCategoriaModifica.innerHTML = '<option value="">Seleziona categoria</option>';
-      categorie.forEach(c => selCategoriaModifica.innerHTML += '<option value="' + c._id + '">' + c.nome + '</option>');
+      categorie.forEach(c => selCategoriaModifica.innerHTML += '<option value="' + escapeHtml(c._id) + '">' + escapeHtml(c.nome) + '</option>');
     }
   } catch (e) {
     console.error(e);
@@ -403,7 +393,7 @@ function caricaLattineVariante() {
   sel.innerHTML = '<option value="">Seleziona lattina</option>';
 
   if (cat && cat.lattine) {
-    cat.lattine.forEach(l => sel.innerHTML += '<option value="' + l._id + '">' + l.nome + '</option>');
+    cat.lattine.forEach(l => sel.innerHTML += '<option value="' + escapeHtml(l._id) + '">' + escapeHtml(l.nome) + '</option>');
   }
 }
 
@@ -423,7 +413,7 @@ async function caricaLattineModificaVariante() {
   tree.forEach(cat => {
     if (cat._id === catId) {
       cat.lattine.forEach(l => {
-        sel.innerHTML += '<option value="' + l._id + '">' + l.nome + '</option>';
+        sel.innerHTML += '<option value="' + escapeHtml(l._id) + '">' + escapeHtml(l.nome) + '</option>';
       });
     }
   });
@@ -478,16 +468,16 @@ document.getElementById('formModifica').addEventListener('submit', async functio
     });
 
     if (res.ok) {
-      alert('✅ Modifiche salvate!');
+      alert('Modifiche salvate!');
       chiudiModal();
       caricaGestione();
       caricaCategorie();
     } else {
       const err = await res.json().catch(() => ({}));
-      alert(err.errore || '❌ Errore salvataggio');
+      alert(err.errore || 'Errore salvataggio');
     }
   } catch (e) {
-    alert('❌ Errore: ' + e.message);
+    alert('Errore: ' + e.message);
   }
 });
 
@@ -507,7 +497,7 @@ async function creaCategoria() {
     });
 
     if (res.ok) {
-      alert('✅ Categoria creata!');
+      alert('Categoria creata!');
       caricaCategorie();
       caricaGestione();
     } else {
@@ -515,7 +505,7 @@ async function creaCategoria() {
       alert(err.errore || 'Errore creazione categoria');
     }
   } catch (e) {
-    alert('❌ Errore: ' + e.message);
+    alert('Errore: ' + e.message);
   }
 }
 
@@ -536,7 +526,7 @@ async function creaLattina() {
     });
 
     if (res.ok) {
-      alert('✅ Lattina creata!');
+      alert('Lattina creata!');
       caricaCategorie();
       caricaGestione();
     } else {
@@ -544,7 +534,7 @@ async function creaLattina() {
       alert(err.errore || 'Errore creazione lattina');
     }
   } catch (e) {
-    alert('❌ Errore: ' + e.message);
+    alert('Errore: ' + e.message);
   }
 }
 
@@ -568,14 +558,14 @@ async function creaVariante() {
     });
 
     if (res.ok) {
-      alert('✅ Variante creata!');
+      alert('Variante creata!');
       caricaGestione();
     } else {
       const err = await res.json().catch(() => ({}));
       alert(err.errore || 'Errore creazione variante');
     }
   } catch (e) {
-    alert('❌ Errore: ' + e.message);
+    alert('Errore: ' + e.message);
   }
 }
 

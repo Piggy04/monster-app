@@ -12,12 +12,6 @@ if (!token) {
 const username = localStorage.getItem('username');
 const ruolo = localStorage.getItem('ruolo');
 
-if (ruolo === 'admin') {
-  ['linkAdmin', 'linkUsers', 'linkLogAdmin'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = 'block';
-  });
-}
 
 // ===== CARICA STATISTICHE =====
 async function caricaStatistiche() {
@@ -50,10 +44,10 @@ async function caricaStatistiche() {
     if (settimana) settimana.textContent = stats.settimana || 0;
     if (mese) mese.textContent = stats.mese || 0;
     
-    console.log('✅ Statistiche aggiornate:', stats);
+    console.log('Statistiche aggiornate:', stats);
     
   } catch(e) {
-    console.error('❌ Errore statistiche:', e);
+    console.error('Errore statistiche:', e);
   }
 }
 
@@ -75,9 +69,9 @@ async function caricaBevute() {
     applicaFiltri();
     
   } catch (e) {
-    console.error('❌ Errore caricamento bevute:', e);
+    console.error('Errore caricamento bevute:', e);
     document.getElementById('bevuteContainer').innerHTML = 
-      `<p class="no-results">❌ Errore: ${e.message}</p>`;
+      `<p class="no-results">Errore: ${escapeHtml(e.message)}</p>`;
   }
 }
 
@@ -167,7 +161,7 @@ function mostraBevute(bevute) {
   const container = document.getElementById('bevuteContainer');
   
   if (bevute.length === 0) {
-    container.innerHTML = '<p class="no-results">🔍 Nessuna bevuta trovata</p>';
+    container.innerHTML = '<p class="no-results">Nessuna bevuta in questo periodo. Registra la prossima lattina che apri.</p>';
     return;
   }
   
@@ -182,7 +176,7 @@ function mostraBevute(bevute) {
         varianteId: varId,
         nome: b.varianteId?.nome || 'Monster',
         lattinaNome: b.varianteId?.lattina_id?.nome || '',
-        immagine: b.varianteId?.immagine || '/placeholder-beer.jpg',
+        immagine: b.varianteId?.immagine || '',
         caffeina: b.varianteId?.caffeina_mg || 0,
         calorie: b.varianteId?.calorie_kcal || 0,
         zuccheri: b.varianteId?.zuccheri_g || 0,
@@ -217,38 +211,27 @@ function mostraBevute(bevute) {
     
     const data = new Date(item.ultimaData);
     const dataStr = data.toLocaleDateString('it-IT');
-    const oraStr = item.ultimaOra || data.toLocaleTimeString('it-IT');
+    const oraStr = (item.ultimaOra || data.toLocaleTimeString('it-IT')).slice(0, 5);
     
     html += `
       <div class="bevuta-card">
-        <div class="bevuta-nome">${nomeCompleto}</div>
-        
         <div class="bevuta-immagine">
-          <img src="${item.immagine}" class="bevuta-foto" alt="${nomeCompleto}" onclick="apriModalImmagine('${item.immagine}')">
+          ${urlSicuro(item.immagine)
+            ? `<img src="${escapeHtml(urlSicuro(item.immagine))}" class="bevuta-foto" alt="" onclick="apriModalImmagine(${jsArg(urlSicuro(item.immagine))})">`
+            : '<div class="variante-img-placeholder bevuta-segnaposto" aria-hidden="true"></div>'}
         </div>
-        
-        <div class="conteggio-badge">🍺 x${item.conteggio}</div>
-        
+        <div class="bevuta-nome">${escapeHtml(nomeCompleto)}</div>
         <div class="bevuta-info">
-          <div class="info-row">
-            <span>📅 ${dataStr}</span>
-            <span>🕐 ${oraStr}</span>
-          </div>
-          
-          ${item.caffeina || item.calorie || item.zuccheri ? `
-            <div class="info-nutrizionale">
-              ${item.caffeina ? `<span>⚡ ${item.caffeina}mg</span>` : ''}
-              ${item.calorie ? `<span>🔥 ${item.calorie}kcal</span>` : ''}
-              ${item.zuccheri ? `<span>🍬 ${item.zuccheri}g</span>` : ''}
-            </div>
-          ` : ''}
-          
-          ${item.note ? `<div class="bevuta-note">📝 ${item.note}</div>` : ''}
+          <span>Ultima il ${escapeHtml(dataStr)} alle ${escapeHtml(oraStr)}</span>
+          ${item.caffeina ? `<span>${Number(item.caffeina) || 0} mg caffeina</span>` : ''}
+          ${item.calorie ? `<span>${Number(item.calorie) || 0} kcal</span>` : ''}
+          ${item.zuccheri ? `<span>${Number(item.zuccheri) || 0} g zuccheri</span>` : ''}
+          ${item.note ? `<span class="bevuta-note">“${escapeHtml(item.note)}”</span>` : ''}
         </div>
-        
+        <div class="conteggio-badge" title="Volte che l'hai bevuta">×${Number(item.conteggio) || 0}</div>
         <div class="bevuta-azioni">
-          <button class="btn-primary btn-mini" onclick="incrementaBevuta('${item.varianteId}')" title="Aggiungi un'altra">➕</button>
-          <button class="btn-danger btn-mini" onclick="decrementaBevuta('${item.bevuteIds[item.bevuteIds.length - 1]}')" title="Rimuovi ultima">➖</button>
+          <button type="button" onclick="decrementaBevuta(${jsArg(item.bevuteIds[item.bevuteIds.length - 1])})" aria-label="Togli l'ultima bevuta di ${escapeHtml(nomeCompleto)}" title="Togli l'ultima">−</button>
+          <button type="button" onclick="incrementaBevuta(${jsArg(item.varianteId)})" aria-label="Registra un'altra ${escapeHtml(nomeCompleto)}" title="Registrane un'altra">+</button>
         </div>
       </div>
     `;
@@ -272,11 +255,11 @@ async function decrementaBevuta(bevutaId) {
     if (res.ok) {
       caricaBevute();
     } else {
-      alert('❌ Errore eliminazione');
+      alert('Errore eliminazione');
     }
   } catch (e) {
     console.error('Errore decrementa:', e);
-    alert('❌ Errore rete');
+    alert('Errore rete');
   }
 }
 
@@ -298,11 +281,11 @@ async function incrementaBevuta(varianteId) {
     if (res.ok) {
       caricaBevute();
     } else {
-      alert('❌ Errore nel salvataggio');
+      alert('Errore nel salvataggio');
     }
   } catch(e) { 
     console.error('Errore incrementa:', e);
-    alert('❌ Errore rete');
+    alert('Errore rete');
   }
 }
 
@@ -319,18 +302,18 @@ async function eliminaBevuta(bevutaId) {
     if (res.ok) {
       caricaBevute();
     } else {
-      alert('❌ Errore eliminazione');
+      alert('Errore eliminazione');
     }
   } catch (e) {
     console.error('Errore eliminazione:', e);
-    alert('❌ Errore rete');
+    alert('Errore rete');
   }
 }
 
 // ===== CARICA VARIANTI PER MODAL =====
 async function caricaVariantiPerModal() {
   try {
-    console.log('⏳ Caricamento varianti...');
+    console.log('Caricamento varianti...');
     
     const res = await fetch(`${RENDER_API}/monster-varianti`, {
       headers: { 'Authorization': `Bearer ${token}` }
@@ -342,7 +325,7 @@ async function caricaVariantiPerModal() {
     
     tutteVarianti = await res.json();
     
-    console.log('✅ Varianti caricate:', tutteVarianti.length);
+    console.log('Varianti caricate:', tutteVarianti.length);
     
     // Mostra alcune varianti per debug
     if (tutteVarianti.length > 0) {
@@ -350,8 +333,8 @@ async function caricaVariantiPerModal() {
     }
     
   } catch(e) {
-    console.error('❌ Errore caricamento varianti:', e);
-    alert('⚠️ Impossibile caricare le varianti. Riprova.');
+    console.error('Errore caricamento varianti:', e);
+    alert('Impossibile caricare le varianti. Riprova.');
   }
 }
 
@@ -361,7 +344,7 @@ function filtraVarianti() {
   const query = document.getElementById('ricercaVariante').value.toLowerCase().trim();
   const risultati = document.getElementById('risultatiRicerca');
   
-  console.log('🔍 Ricerca:', query, '| Varianti disponibili:', tutteVarianti.length);
+  console.log('Ricerca:', query, '| Varianti disponibili:', tutteVarianti.length);
   
   if (!query || query.length < 2) {
     risultati.style.display = 'none';
@@ -369,7 +352,7 @@ function filtraVarianti() {
   }
   
   if (tutteVarianti.length === 0) {
-    risultati.innerHTML = '<div class="risultato-item" style="pointer-events: none; opacity: 0.6;">⏳ Caricamento varianti...</div>';
+    risultati.innerHTML = '<div class="risultato-item" style="pointer-events: none; opacity: 0.6;">Caricamento varianti...</div>';
     risultati.style.display = 'block';
     caricaVariantiPerModal();
     return;
@@ -382,10 +365,10 @@ function filtraVarianti() {
     return nomeVariante.includes(query) || nomeLattina.includes(query);
   });
   
-  console.log('✅ Trovate:', match.length, 'varianti');
+  console.log('Trovate:', match.length, 'varianti');
   
   if (match.length === 0) {
-    risultati.innerHTML = '<div class="risultato-item" style="pointer-events: none; opacity: 0.6;">❌ Nessun risultato</div>';
+    risultati.innerHTML = '<div class="risultato-item" style="pointer-events: none; opacity: 0.6;">Nessun risultato</div>';
     risultati.style.display = 'block';
     return;
   }
@@ -395,8 +378,8 @@ function filtraVarianti() {
     const nomeVariante = v.nome || 'Sconosciuta';
     
     return `
-      <div class="risultato-item" onclick="selezionaVariante('${v._id}', '${nomeVariante.replace(/'/g, "\\'")}', '${nomeLattina.replace(/'/g, "\\'")}')">
-        <strong>${nomeLattina}</strong> - ${nomeVariante}
+      <div class="risultato-item" onclick="selezionaVariante(${jsArg(v._id)}, ${jsArg(nomeVariante)}, ${jsArg(nomeLattina)})">
+        <strong>${escapeHtml(nomeLattina)}</strong> - ${escapeHtml(nomeVariante)}
       </div>
     `;
   }).join('');
@@ -420,7 +403,7 @@ async function apriModalNuovaBevuta() {
     await caricaVariantiPerModal();
   }
   
-  console.log('✅ Modal aperto, varianti disponibili:', tutteVarianti.length);
+  console.log('Modal aperto, varianti disponibili:', tutteVarianti.length);
 }
 
 
@@ -435,7 +418,7 @@ async function gestisciSubmitBevuta(e) {
   const varianteId = document.getElementById('selectVariante').value;
   const note = document.getElementById('inputNote').value;
   
-  if (!varianteId) return alert('⚠️ Seleziona una Monster!');
+  if (!varianteId) return alert('Seleziona una Monster!');
   
   try {
     const res = await fetch(`${RENDER_API}/bevute`, {
@@ -450,14 +433,14 @@ async function gestisciSubmitBevuta(e) {
     if (res.ok) {
       chiudiModalNuovaBevuta();
       caricaBevute();
-      alert('🍺 Bevuta registrata!');
+      alert('Bevuta registrata.');
     } else {
       const err = await res.json().catch(() => ({}));
-      alert('❌ ' + (err.errore || 'Errore server'));
+      alert('' + (err.errore || 'Errore server'));
     }
   } catch(err) {
     console.error('Submit errore:', err);
-    alert('❌ Errore rete');
+    alert('Errore rete');
   }
 }
 
@@ -475,3 +458,20 @@ document.addEventListener('DOMContentLoaded', () => {
   
   caricaBevute();
 });
+
+// Mostra un'immagine a tutto schermo (clic o Esc per chiudere)
+function apriModalImmagine(src) {
+  if (!src) return;
+  const modal = document.createElement('div');
+  modal.className = 'modal-img active';
+  const img = document.createElement('img');
+  img.className = 'img-modal-content';
+  img.src = src;
+  img.alt = '';
+  modal.appendChild(img);
+  const chiudi = () => { modal.remove(); document.removeEventListener('keydown', suEsc); };
+  const suEsc = (e) => { if (e.key === 'Escape') chiudi(); };
+  modal.addEventListener('click', chiudi);
+  document.addEventListener('keydown', suEsc);
+  document.body.appendChild(modal);
+}

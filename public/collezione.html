@@ -6,6 +6,7 @@
   <title>La Mia Collezione</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('tema') || 'light');</script>
   <link rel="manifest" href="/manifest.json">
 <script>
   if ('serviceWorker' in navigator) {
@@ -14,104 +15,53 @@
 </script>
 </head>
 <body>
-  <script>
-    (function() {
-      const tema = localStorage.getItem('tema') || 'light';
-      document.documentElement.setAttribute('data-theme', tema);
-    })();
-  </script>
-  <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
-  <span></span>
-  <span></span>
-  <span></span>
-</button>
-
-<div class="sidebar">
-    <h2>SW Archive</h2>
-  
-  <nav>
-      <a href="collezione.html" class="active">La Mia Collezione</a>
-      <a href="chi-siamo.html">ℹ️ Chi Siamo</a>
-      <a href="profilo.html">👤 Profilo</a>
-      <a href="bevute.html">🍺 Monster Bevute</a>
-      <a href="amici.html">👥 Amici</a>
-      <a href="attivita.html">📝 Attività</a> 
-      <a href="admin.html" id="linkAdmin">Gestione Contenuti</a>
-      <a href="users.html" id="linkUsers" style="display:none;">👥 Gestione Utenti</a>
-      <a href="log-admin.html" id="linkLogAdmin" style="display:none;">📊 Log Utenti</a>
-    </nav>
-  </div>
-<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
 
-  <div class="main-content">
-    <div class="header">
-      <h1>La Mia Collezione</h1>
-      <p id="nomeUtente"></p>
+  <main class="main-content">
+    <div class="header header-collezione">
+      <div>
+        <h1>La mia collezione</h1>
+        <p id="nomeUtente"></p>
+      </div>
+      <div class="contatore" id="contatoreCollezione" hidden>
+        <p class="contatore-numeri"><strong id="contatoreVarianti">0</strong><span>/<span id="contatoreTotale">0</span> varianti</span></p>
+        <div class="contatore-tacche" id="contatoreTacche" aria-hidden="true"></div>
+        <p class="contatore-mostri" id="contatoreMostri"></p>
+      </div>
     </div>
 
-
-    <!-- FILTRI E RICERCA -->
     <div class="filtri-container">
       <div class="ricerca-box">
-        <input 
-          type="text" 
-          id="ricercaInput" 
-          placeholder="🔍 Cerca lattina..." 
-          onkeyup="applicaFiltri()"
-        >
-      </div>
-
-      <div class="filtro-categorie">
-        <label>Categorie:</label>
-        <div class="categorie-controls">
-          <button class="btn-small" onclick="selezionatutte()">Seleziona tutte</button>
-          <button class="btn-small" onclick="deselezionatutte()">Deseleziona tutte</button>
-        </div>
-        <div id="categorieCheckboxes"></div>
+        <label class="visually-hidden" for="ricercaInput">Cerca lattina o variante</label>
+        <input type="search" id="ricercaInput" placeholder="Cerca lattina o variante" oninput="applicaFiltri()">
       </div>
 
       <div class="filtri-box">
         <div class="filtro-stato">
-          <label>Stato:</label>
+          <label for="filtroStato">Mostra</label>
           <select id="filtroStato" onchange="applicaFiltri()">
             <option value="">Tutte</option>
-            <option value="possedute">Possedute</option>
-            <option value="mancanti">Mancanti</option>
+            <option value="possedute">Solo quelle che ho</option>
+            <option value="mancanti">Solo quelle che mancano</option>
           </select>
+        </div>
+      </div>
+
+      <div class="filtro-categorie">
+        <div id="categorieCheckboxes" role="group" aria-label="Categorie"></div>
+        <div class="categorie-controls">
+          <button type="button" class="btn-small" onclick="selezionatutte()">Tutte</button>
+          <button type="button" class="btn-small" onclick="deselezionatutte()">Nessuna</button>
         </div>
       </div>
     </div>
 
-
     <div id="collezioneContainer" class="collezione-container">
-      <p>Caricamento...</p>
+      <p class="no-results">Caricamento della collezione…</p>
     </div>
-  </div>
-
-
-<!-- THEME DRAWER (estraibile) -->
-<div class="theme-drawer" id="themeDrawer">
-  <button class="theme-drawer-toggle" onclick="toggleThemeDrawer()">🎨</button>
-  
-  <div class="theme-drawer-content">
-    <h4>Tema</h4>
-    <div class="theme-buttons">
-      <button class="theme-btn light active" onclick="cambiaTema('light')" title="Light"></button>
-      <button class="theme-btn dark" onclick="cambiaTema('dark')" title="Dark"></button>
-      <button class="theme-btn green" onclick="cambiaTema('green')" title="Green"></button>
-      <button class="theme-btn purple" onclick="cambiaTema('purple')" title="Purple"></button>
-    </div>
-  </div>
-</div>
+  </main>
 
 <!-- LOG ATTIVITÀ -->
-<div id="logSection" class="log-section" style="display: none;">
-  <h3>📝 Attività Recente</h3>
-  <div id="logContainer" class="log-container">
-    <p>Nessuna attività</p>
-  </div>
-</div>
 
 
   <!-- MODAL IMMAGINE -->
@@ -130,7 +80,7 @@
   <script src="theme.js"></script>
   <script src="sidebar.js"></script>
   <script src="scroll.js"></script>
-  <script src="utils.js"></script>  <!-- ← AGGIUNGI --> 
+  <script src="utils.js"></script>
   <script src="collezione.js"></script>
 </body>
 </html>
