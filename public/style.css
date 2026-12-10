@@ -1767,3 +1767,5 @@ body.con-sidebar { padding-left: var(--sidebar-w); }
 /* Funzioni solo per Beta tester e Admin: <div data-solo-beta>…</div> */
 [data-solo-beta] { display: none !important; }
 .utente-beta [data-solo-beta]:not([hidden]) { display: revert !important; }
+
+.badge-beta { font-size: .65rem; font-weight: 800; text-transform: uppercase; padding: .05rem .35rem; border-radius: var(--r-pill); background: var(--signal); color: #fff; margin-left: .2rem; }
