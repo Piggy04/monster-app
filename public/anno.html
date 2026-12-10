@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Il tuo 2026</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('tema') || 'light');</script>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#2443F5">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SW Archive">
+  <script src="pwa.js" defer></script>
+</head>
+<body>
+  <main class="main-content anno-pagina">
+    <div class="header">
+      <div>
+        <p class="anno-occhiello">SW Archive · resoconto</p>
+        <h1>Il tuo 2026</h1>
+        <p id="annoSaluto"></p>
+      </div>
+    </div>
+    <div id="annoContainer" class="anno-griglia">
+      <p class="no-results">Sto mettendo insieme il tuo anno…</p>
+    </div>
+  </main>
+
+  <button class="scroll-to-top" id="scrollToTop" onclick="scrollToTop()" aria-label="Torna su">↑</button>
+
+  <script src="config.js"></script>
+  <script src="theme.js"></script>
+  <script src="sidebar.js"></script>
+  <script src="scroll.js"></script>
+  <script src="utils.js"></script>
+  <script src="anno.js"></script>
+</body>
+</html>

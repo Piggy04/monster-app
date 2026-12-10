@@ -18,6 +18,7 @@
     { href: 'bevute.html', testo: 'Bevute', icona: 'bevute' },
     { href: 'amici.html', testo: 'Amici', icona: 'amici', anche: ['collezione-amico.html'] },
     { href: 'attivita.html', testo: 'Attività', icona: 'attivita' },
+    { href: 'anno.html', testo: 'Il tuo 2026', icona: 'attivita' },
     { href: 'profilo.html', testo: 'Profilo', icona: 'profilo' }
   ];
 

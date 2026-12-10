@@ -1736,3 +1736,30 @@ body.con-sidebar { padding-left: var(--sidebar-w); }
   white-space: nowrap;
   box-shadow: 0 3px 8px rgba(var(--shadow-ink), .25);
 }
+
+/* ----- Il tuo anno (resoconto) ----- */
+.anno-occhiello { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); font-size: .9rem; }
+.anno-griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+.anno-card {
+  background: var(--surface);
+  border-radius: var(--r-panel);
+  padding: 1.4rem 1.4rem 1.5rem;
+  display: flex; flex-direction: column; gap: .35rem;
+  min-height: 170px; justify-content: flex-end;
+  opacity: 0; transform: translateY(18px);
+  transition: opacity .5s ease var(--ritardo, 0ms), transform .5s cubic-bezier(.3, 1.3, .5, 1) var(--ritardo, 0ms);
+}
+.anno-card.vista { opacity: 1; transform: none; }
+.anno-etichetta { font-weight: 600; color: var(--ink-soft); font-size: .95rem; }
+.anno-grande { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 5vw, 2.75rem); line-height: 1; color: var(--ink); overflow-wrap: anywhere; }
+.anno-grande span { font-size: .5em; color: var(--ink-soft); }
+.anno-sotto { color: var(--ink-soft); font-size: .95rem; }
+.anno-hero { grid-column: 1 / -1; min-height: 220px; background: var(--rail); }
+.anno-hero .anno-etichetta, .anno-hero .anno-sotto, .anno-hero .anno-grande span { color: var(--rail-ink); }
+.anno-hero .anno-grande { color: #fff; font-size: clamp(3.5rem, 12vw, 6rem); }
+.anno-accento { background: var(--accent); }
+.anno-accento .anno-etichetta, .anno-accento .anno-sotto, .anno-accento .anno-grande { color: var(--accent-ink); }
+.anno-segnale { background: var(--signal-soft); }
+.anno-segnale .anno-grande { color: var(--signal); }
+.anno-barra { display: block; height: 8px; border-radius: var(--r-pill); background: rgba(255,255,255,.15); margin: .4rem 0 .5rem; overflow: hidden; }
+.anno-barra span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
