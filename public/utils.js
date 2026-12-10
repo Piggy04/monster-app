@@ -19,6 +19,7 @@ async function mostraLinkAdmin() {
     // Allinea il ruolo salvato con quello vero e mostra il menu admin solo agli admin
     if (utente.ruolo) localStorage.setItem('ruolo', utente.ruolo);
     if (typeof mostraMenuAdmin === 'function') mostraMenuAdmin(utente.ruolo);
+    mostraFunzioniBeta(utente.ruolo);
   } catch(e) {
     console.log('Utils: utente non admin o errore fetch');
   }
@@ -26,3 +27,11 @@ async function mostraLinkAdmin() {
 
 // Esegui al caricamento pagina
 document.addEventListener('DOMContentLoaded', mostraLinkAdmin);
+
+// Funzioni riservate: un elemento con data-solo-beta si vede solo a Beta tester e Admin
+function mostraFunzioniBeta(ruolo) {
+  const ammesso = ruolo === 'beta' || ruolo === 'admin';
+  document.documentElement.classList.toggle('utente-beta', ammesso);
+}
+// Mostra subito in base al ruolo salvato, poi si riallinea con il server
+mostraFunzioniBeta(localStorage.getItem('ruolo'));
