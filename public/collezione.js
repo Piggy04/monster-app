@@ -233,7 +233,7 @@ function mostraCollezione(dati) {
       const htmlVarianti = lattina.varianti.map(variante => htmlVariante(variante)).join('');
 
       htmlLattine += `
-        <div class="lattina">
+        <div class="lattina ${nPossedute === lattina.varianti.length ? 'lattina-completa' : ''}">
           <div class="lattina-testa">
             <h3>${escapeHtml(lattina.nome)}</h3>
             <span class="lattina-conteggio">${nPossedute}/${lattina.varianti.length}</span>
@@ -247,12 +247,15 @@ function mostraCollezione(dati) {
       `;
     });
 
+    const perc = totali ? Math.round(possedute / totali * 100) : 0;
+    if (totali && possedute === totali) divCategoria.classList.add('categoria-completa');
     divCategoria.innerHTML = `
       <button type="button" class="categoria-header" onclick="toggleCategoria('${categoria._id}')" aria-expanded="true" aria-controls="contenuto-${categoria._id}">
         <span class="toggle-icon" id="icon-${categoria._id}" aria-hidden="true"></span>
         <h2>${escapeHtml(categoria.nome)}</h2>
         <span class="categoria-count">${possedute} di ${totali}</span>
       </button>
+      <div class="categoria-barra" aria-hidden="true"><span style="width:${perc}%"></span></div>
       <div class="categoria-content" id="contenuto-${categoria._id}">
         ${htmlLattine}
       </div>
@@ -327,6 +330,7 @@ async function toggleVariante(varianteId) {
         });
       });
       
+      salvaCache();
       const varianteCard = checkbox.closest('.variante');
       const toggle = document.getElementById(`toggle-${varianteId}`);
       const toggleInput = toggle.querySelector('input[type="checkbox"]');
@@ -335,6 +339,7 @@ async function toggleVariante(varianteId) {
         varianteCard.classList.add('variante-posseduta', 'appena-aggiunta');
         toggle.classList.remove('disabled');
         toggleInput.disabled = false;
+        aggiornaConteggi(varianteCard, true);
       } else {
         varianteCard.classList.remove('variante-posseduta', 'appena-aggiunta');
         toggle.classList.add('disabled');
@@ -344,13 +349,14 @@ async function toggleVariante(varianteId) {
         if (slider) {
           slider.className = 'slider vuota';
         }
+        aggiornaConteggi(varianteCard, false);
         await cambiaStato(varianteId, false);
       }
       
       caricaStatistiche();
     } else {
       checkbox.checked = !posseduta;
-      alert('Errore nell\'aggiornamento');
+      mostraToast('Errore nell\'aggiornamento, riprova', 'errore');
     }
   } catch (err) {
     console.error('Errore:', err);
@@ -361,9 +367,9 @@ async function toggleVariante(varianteId) {
 
 async function cambiaStato(varianteId, isPiena) {
   const stato = isPiena ? 'piena' : 'vuota';
-  
+  const slider = document.querySelector(`#toggle-${varianteId} .slider`);
+
   try {
-    const slider = document.querySelector(`#toggle-${varianteId} .slider`);
     if (slider) {
       slider.className = `slider ${stato}`;
     }
@@ -387,8 +393,9 @@ async function cambiaStato(varianteId, isPiena) {
           });
         });
       });
+      salvaCache();
     } else {
-      alert('Errore nel cambio stato');
+      mostraToast('Errore nel cambio stato, riprova', 'errore');
       if (slider) {
         slider.className = `slider ${isPiena ? 'vuota' : 'piena'}`;
       }
@@ -399,7 +406,7 @@ async function cambiaStato(varianteId, isPiena) {
     }
   } catch (err) {
     console.error('Errore:', err);
-    alert('Errore nel cambio stato');
+    mostraToast('Errore nel cambio stato, riprova', 'errore');
     if (slider) {
       slider.className = `slider ${isPiena ? 'vuota' : 'piena'}`;
     }
@@ -468,4 +475,108 @@ function mostraContatore(stats) {
   document.getElementById('contatoreMostri').textContent =
     `${stats.mostriPosseduti || 0} mostri su ${stats.mostriTotali || 0}`;
   box.hidden = false;
+}
+
+// Salva lo stato aggiornato nella cache locale, così ricaricando la pagina
+// non ricompaiono le lattine di prima della modifica
+function salvaCache() {
+  try {
+    localStorage.setItem('collezione-cache', JSON.stringify(datiCollezione));
+    localStorage.setItem('collezione-timestamp', Date.now().toString());
+  } catch (e) { /* spazio pieno: pazienza, ricarica dal server */ }
+}
+
+// Ricalcola i conteggi di lattina e categoria dopo un "Ce l'ho" e festeggia i completamenti
+function aggiornaConteggi(card, aggiunta) {
+  const lattina = card.closest('.lattina');
+  const sezione = card.closest('.categoria');
+  if (!lattina || !sezione) return;
+
+  const lTot = lattina.querySelectorAll('.variante').length;
+  const lHo = lattina.querySelectorAll('.variante.variante-posseduta').length;
+  const lConto = lattina.querySelector('.lattina-conteggio');
+  if (lConto) lConto.textContent = `${lHo}/${lTot}`;
+  const eraCompleta = lattina.classList.contains('lattina-completa');
+  lattina.classList.toggle('lattina-completa', lHo === lTot);
+
+  const cTot = sezione.querySelectorAll('.variante').length;
+  const cHo = sezione.querySelectorAll('.variante.variante-posseduta').length;
+  const cConto = sezione.querySelector('.categoria-count');
+  if (cConto) cConto.textContent = `${cHo} di ${cTot}`;
+  const barra = sezione.querySelector('.categoria-barra span');
+  if (barra) barra.style.width = `${cTot ? Math.round(cHo / cTot * 100) : 0}%`;
+  const catEraCompleta = sezione.classList.contains('categoria-completa');
+  sezione.classList.toggle('categoria-completa', cHo === cTot);
+
+  if (!aggiunta) return;
+  const nomeCat = sezione.querySelector('.categoria-header h2')?.textContent || '';
+  const nomeLat = lattina.querySelector('.lattina-testa h3')?.textContent || '';
+  if (cHo === cTot && !catEraCompleta) {
+    mostraToast(`Categoria ${nomeCat} completata! 🏆`, 'festa');
+    coriandoli(card);
+  } else if (lHo === lTot && !eraCompleta && lTot > 1) {
+    mostraToast(`Hai tutte le varianti di ${nomeLat}! 🎉`, 'festa');
+    coriandoli(card);
+  }
+}
+
+// Messaggio breve in basso, al posto dei vecchi alert
+function mostraToast(testo, tipo = '') {
+  let box = document.getElementById('toastBox');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'toastBox';
+    box.className = 'toast-box';
+    box.setAttribute('role', 'status');
+    box.setAttribute('aria-live', 'polite');
+    document.body.appendChild(box);
+  }
+  const t = document.createElement('div');
+  t.className = `toast ${tipo ? 'toast-' + tipo : ''}`;
+  t.textContent = testo;
+  box.appendChild(t);
+  setTimeout(() => t.classList.add('esce'), 3200);
+  setTimeout(() => t.remove(), 3700);
+}
+
+// Pioggia di coriandoli dalla lattina appena completata
+function coriandoli(origine) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = origine.getBoundingClientRect();
+  const colori = ['var(--accent)', 'var(--signal)', 'var(--ok)', '#F5C518', 'var(--danger)'];
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('span');
+    c.className = 'coriandolo';
+    c.style.left = `${r.left + r.width / 2}px`;
+    c.style.top = `${r.top + r.height / 3}px`;
+    c.style.background = colori[i % colori.length];
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 80 + Math.random() * 160;
+    c.style.setProperty('--dx', `${Math.cos(ang) * dist}px`);
+    c.style.setProperty('--dy', `${Math.sin(ang) * dist - 60}px`);
+    c.style.setProperty('--rot', `${Math.random() * 720 - 360}deg`);
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 1200);
+  }
+}
+
+// "Caccia": pesca a caso una variante che ti manca e portala in vista
+function pescaMancante() {
+  const mancanti = [...document.querySelectorAll('#collezioneContainer .variante:not(.variante-posseduta)')];
+  if (!mancanti.length) {
+    mostraToast('Qui non ti manca niente: collezione completa! 🏆', 'festa');
+    return;
+  }
+  const scelta = mancanti[Math.floor(Math.random() * mancanti.length)];
+  const sezione = scelta.closest('.categoria');
+  if (sezione && sezione.classList.contains('collapsed')) {
+    toggleCategoria(sezione.id.replace('categoria-', ''));
+  }
+  document.querySelectorAll('.variante.in-caccia').forEach(v => v.classList.remove('in-caccia'));
+  scelta.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+  scelta.classList.add('in-caccia');
+  setTimeout(() => scelta.classList.remove('in-caccia'), 4000);
+  const nomeLat = scelta.closest('.lattina')?.querySelector('.lattina-testa h3')?.textContent || '';
+  const nomeVar = scelta.querySelector('.variante-nome')?.textContent || '';
+  mostraToast(`Prossima caccia: ${nomeLat} · ${nomeVar} 🎯`);
 }
