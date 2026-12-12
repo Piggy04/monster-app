@@ -7,6 +7,7 @@ const Lattina = require('../models/Lattina');
 const Variante = require('../models/Variante');
 const Possesso = require('../models/Possesso');
 const Log = require('../models/Log');
+const PrezzoEbay = require('../models/PrezzoEbay');
 const { idValido, urlImmagineValido } = require('../lib/validazione');
 const { puoVedereUtente } = require('../lib/amicizie');
 
@@ -250,17 +251,41 @@ router.post('/variante', adminAuth, async (req, res) => {
   }
 });
 
+// GET - Dettaglio di una variante (modulo di modifica dell'admin)
+router.get('/variante/:id', adminAuth, async (req, res) => {
+  try {
+    if (!idValido(req.params.id)) return res.status(400).json({ errore: 'Variante non valida' });
+    const variante = await Variante.findById(req.params.id).lean();
+    if (!variante) return res.status(404).json({ errore: 'Variante non trovata' });
+    res.json(variante);
+  } catch (errore) {
+    res.status(500).json({ errore: 'Errore recupero variante' });
+  }
+});
+
 router.put('/variante/:id', adminAuth, async (req, res) => {
   try {
-    const { nome, ordine, immagine, caffeina_mg, calorie_kcal, zuccheri_g, lattina_id } = req.body;
+    const { nome, ordine, immagine, caffeina_mg, calorie_kcal, zuccheri_g, lattina_id, ricercaEbay, prezzoManuale } = req.body;
     
-    if (!nomeValido(nome)) return res.status(400).json({ errore: 'Nome non valido' });
+    // Il nome si può omettere (es. quando si salva solo l'immagine)
+    if (nome !== undefined && !nomeValido(nome)) return res.status(400).json({ errore: 'Nome non valido' });
+    if (ricercaEbay !== undefined && (typeof ricercaEbay !== 'string' || ricercaEbay.length > 150)) {
+      return res.status(400).json({ errore: 'Ricerca eBay non valida (max 150 caratteri)' });
+    }
+    if (prezzoManuale !== undefined && prezzoManuale !== null &&
+        !(typeof prezzoManuale === 'number' && Number.isFinite(prezzoManuale) && prezzoManuale >= 0 && prezzoManuale <= 100000)) {
+      return res.status(400).json({ errore: 'Prezzo manuale non valido' });
+    }
     if (immagine !== undefined && !urlImmagineValido(immagine)) {
       return res.status(400).json({ errore: 'URL immagine non valido (usa un link http/https)' });
     }
     if (lattina_id !== undefined && !idValido(lattina_id)) return res.status(400).json({ errore: 'Lattina non valida' });
 
-    const aggiornamento = { nome, ordine };
+    const aggiornamento = {};
+    if (nome !== undefined) aggiornamento.nome = nome;
+    if (ordine !== undefined) aggiornamento.ordine = ordine;
+    if (ricercaEbay !== undefined) aggiornamento.ricercaEbay = ricercaEbay.trim();
+    if (prezzoManuale !== undefined) aggiornamento.prezzoManuale = prezzoManuale;
     
     if (immagine !== undefined) aggiornamento.immagine = immagine;
     if (caffeina_mg !== undefined) aggiornamento.caffeina_mg = caffeina_mg;
@@ -288,6 +313,7 @@ router.put('/variante/:id', adminAuth, async (req, res) => {
 router.delete('/variante/:id', adminAuth, async (req, res) => {
   try {
     await Possesso.deleteMany({ variante_id: req.params.id });
+    await PrezzoEbay.deleteMany({ variante_id: req.params.id });
     await Variante.findByIdAndDelete(req.params.id);
     res.json({ messaggio: 'Variante eliminata' });
   } catch (errore) {

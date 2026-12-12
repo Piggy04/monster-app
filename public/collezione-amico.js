@@ -43,6 +43,7 @@ async function mostraCollezioneAmico() {
     ]);
 
     document.getElementById('nomeAmico').textContent = amicoUsername;
+    mostraValoreAmico(amicoId);
 
     document.querySelectorAll('.stat-card-amico')[0].querySelector('.stat-value').textContent = statistiche.mostriPosseduti;
     document.querySelectorAll('.stat-card-amico')[1].querySelector('.stat-value').textContent = statistiche.variantiPossedute;
@@ -123,4 +124,19 @@ async function leggiRisposta(res) {
   const dati = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(dati.errore || `Errore ${res.status}`);
   return dati;
+}
+
+// Valore stimato (prezzi eBay) della collezione dell'amico, se disponibile
+async function mostraValoreAmico(amicoId) {
+  try {
+    const res = await fetch(`${API_URL}/valore/amico/${encodeURIComponent(amicoId)}`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!res.ok) return;
+    const v = await res.json();
+    if (!v.attivo || !v.conPrezzo) return;
+    const el = document.getElementById('valoreAmico');
+    el.textContent = `Valore stimato: ≈ ${new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(v.totale)}`;
+    el.hidden = false;
+  } catch (e) { /* niente valore: pazienza */ }
 }

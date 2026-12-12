@@ -38,8 +38,21 @@ const varianteSchema = new mongoose.Schema({
     type: Number,
     default: 0,
     min: 0
+  },
+
+  // Valore eBay: testo di ricerca personalizzato (vuoto = automatico)
+  // e prezzo fissato a mano dall'admin, che vince sulla stima eBay
+  ricercaEbay: {
+    type: String,
+    default: '',
+    maxlength: 150
+  },
+  prezzoManuale: {
+    type: Number,
+    default: null,
+    min: 0
   }
-  
+
 }, { timestamps: true });
 
 module.exports = mongoose.model('Variante', varianteSchema);
