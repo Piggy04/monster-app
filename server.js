@@ -20,6 +20,7 @@ const statisticheRoutes = require('./routes/statistiche');
 const amiciRoutes = require('./routes/amici');
 const logRoutes = require('./routes/log');
 const bevuteRoutes = require('./routes/bevute');
+const valoreRoutes = require('./routes/valore');
 const { router: notificheRoutes } = require('./routes/notifiche');
 const Variante = require('./models/Variante');
 const authMiddleware = require('./middleware/auth');
@@ -58,6 +59,7 @@ mongoose.connect(process.env.MONGODB_URI)
   .catch(err => console.error('✗ Errore MongoDB:', err));
 
 require('./jobs/notifiche'); // ← Attiva i cron jobs
+require('./jobs/prezziEbay'); // ← Prezzi eBay in background (solo se ci sono le chiavi)
 
 // 🍺 VARIANTI per bevute modal
 app.get('/api/monster-varianti', authMiddleware, async (req, res) => {
@@ -82,6 +84,7 @@ app.use('/api/statistiche', statisticheRoutes);
 app.use('/api/amici', amiciRoutes);
 app.use('/api/log', logRoutes);
 app.use('/api/bevute', bevuteRoutes);
+app.use('/api/valore', valoreRoutes);
 app.use('/api/notifiche', notificheRoutes);
 
 // ⏰ HEALTHCHECK - Ping per UptimeRobot (mantiene il server sveglio)

@@ -1,5 +1,6 @@
 let token = localStorage.getItem('token');
 let datiCollezione = [];
+let valoriCollezione = null; // { valori: { varianteId: { valore, campioni, link, ... } }, ... }
 
 if (!token) {
   window.location.href = 'index.html';
@@ -51,6 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
   caricaTema();
   caricaCollezione();
   caricaStatistiche();
+  caricaValore();
 });
 
 // LOGOUT
@@ -269,6 +271,7 @@ function htmlVariante(variante) {
     <div class="variante ${posseduta ? 'variante-posseduta' : ''}" data-id="${escapeHtml(id)}">
       <div class="variante-immagine">${imgHtml}</div>
       <div class="variante-nome">${escapeHtml(variante.nome)}</div>
+      ${htmlChipValore(id)}
       <div class="variante-controlli">
         <label class="chip-possesso" for="check-${escapeHtml(id)}">
           <input type="checkbox" id="check-${escapeHtml(id)}" ${posseduta ? 'checked' : ''} onchange="toggleVariante(${jsArg(id)})">
@@ -343,6 +346,7 @@ async function toggleVariante(varianteId) {
       }
       
       caricaStatistiche();
+      aggiornaValore();
     } else {
       checkbox.checked = !posseduta;
       mostraToast('Errore nell\'aggiornamento, riprova', 'errore');
@@ -595,4 +599,99 @@ async function condividiMancanti() {
     if (e && e.name === 'AbortError') return;
     mostraToast('Non riesco a copiare la lista', 'errore');
   }
+}
+
+// ===== VALORE STIMATO (prezzi eBay, letti dalla cache del server) =====
+const formatoEuro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' });
+
+async function caricaValore() {
+  try {
+    const risposta = await fetch(`${API_URL}/valore`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!risposta.ok) return;
+    valoriCollezione = await risposta.json();
+    aggiornaValore();
+    // Ridisegna lo scaffale per mostrare i prezzi sotto le lattine
+    if (datiCollezione.length) applicaFiltri();
+  } catch (err) {
+    console.error('Errore valore collezione:', err);
+  }
+}
+
+function htmlChipValore(id) {
+  const v = valoriCollezione && valoriCollezione.valori[id];
+  if (!v || typeof v.valore !== 'number') return '';
+  const titolo = v.fonte === 'manuale'
+    ? 'Prezzo indicato dall\'admin. Tocca per vedere gli annunci eBay'
+    : `Mediana di ${v.campioni} annunci eBay (da ${formatoEuro.format(v.minimo)} a ${formatoEuro.format(v.massimo)}). Tocca per vedere gli annunci`;
+  return `<a class="chip-valore" href="${escapeHtml(urlSicuro(v.link))}" target="_blank" rel="noopener" title="${escapeHtml(titolo)}">≈ ${escapeHtml(formatoEuro.format(v.valore))}</a>`;
+}
+
+// Ricalcola il totale dalle lattine che hai adesso (anche subito dopo una spunta)
+function aggiornaValore() {
+  const box = document.getElementById('valore');
+  if (!box || !valoriCollezione) return;
+
+  if (!valoriCollezione.attivo) {
+    // Solo l'admin vede l'avviso: agli altri non mostriamo nulla finché non è attivo
+    if (ruolo === 'admin') {
+      box.hidden = false;
+      box.classList.add('valore-spento');
+      document.getElementById('valoreTotale').textContent = 'In attesa delle chiavi eBay';
+      document.getElementById('valoreNota').textContent = 'Visibile solo a te: appena aggiungi EBAY_CLIENT_ID e EBAY_CLIENT_SECRET su Render, i prezzi arrivano da soli.';
+      document.getElementById('valoreDettagli').hidden = true;
+    }
+    return;
+  }
+
+  const possedute = [];
+  datiCollezione.forEach(c => c.lattine.forEach(l => l.varianti.forEach(v => {
+    if (v.posseduta) possedute.push({ ...v, lattina: l.nome });
+  })));
+
+  let totale = 0;
+  const conPrezzo = [];
+  possedute.forEach(v => {
+    const info = valoriCollezione.valori[v._id];
+    if (info && typeof info.valore === 'number') {
+      totale += info.valore;
+      conPrezzo.push({ ...v, valore: info.valore, link: info.link });
+    }
+  });
+
+  box.hidden = false;
+  box.classList.remove('valore-spento');
+  document.getElementById('valoreDettagli').hidden = false;
+  // Arrivati dalla scorciatoia "Valore collezione"
+  if (location.hash === '#valore' && !box.dataset.mostrato) {
+    box.dataset.mostrato = '1';
+    document.getElementById('valoreDettagli').open = true;
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  if (!conPrezzo.length) {
+    document.getElementById('valoreTotale').textContent = '—';
+    document.getElementById('valoreNota').textContent = possedute.length
+      ? 'Sto ancora raccogliendo i prezzi da eBay: ricontrolla tra poco.'
+      : 'Spunta le lattine che hai per vedere quanto vale la tua collezione.';
+    document.getElementById('valoreTop').innerHTML = '';
+    return;
+  }
+
+  document.getElementById('valoreTotale').textContent = `≈ ${formatoEuro.format(totale)}`;
+  const mancanti = possedute.length - conPrezzo.length;
+  let nota = `${conPrezzo.length} lattine con prezzo`;
+  if (mancanti > 0) nota += `, ${mancanti} senza (ancora nessun annuncio trovato)`;
+  if (valoriCollezione.ultimoAggiornamento) {
+    nota += ` · prezzi del ${new Date(valoriCollezione.ultimoAggiornamento).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}`;
+  }
+  document.getElementById('valoreNota').textContent = nota;
+
+  const top = conPrezzo.sort((a, b) => b.valore - a.valore).slice(0, 5);
+  document.getElementById('valoreTop').innerHTML = top.map(v => `
+    <li><a href="${escapeHtml(urlSicuro(v.link))}" target="_blank" rel="noopener">
+      <span>${escapeHtml(v.lattina)} · ${escapeHtml(v.nome)}</span>
+      <strong>${escapeHtml(formatoEuro.format(v.valore))}</strong>
+    </a></li>`).join('');
 }

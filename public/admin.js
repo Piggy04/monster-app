@@ -246,6 +246,9 @@ async function modificaItem(id, nome, ordine, tipo) {
         document.getElementById('modificaCaffeina').value = variante.caffeina_mg || 0;
         document.getElementById('modificaCalorie').value = variante.calorie_kcal || 0;
         document.getElementById('modificaZuccheri').value = variante.zuccheri_g || 0;
+        document.getElementById('modificaRicercaEbay').value = variante.ricercaEbay || '';
+        document.getElementById('modificaPrezzoManuale').value = typeof variante.prezzoManuale === 'number' ? variante.prezzoManuale : '';
+        document.getElementById('infoPrezzoEbay').textContent = '';
 
         const preview = document.getElementById('previewImage');
         if (variante.immagine) {
@@ -455,6 +458,9 @@ document.getElementById('formModifica').addEventListener('submit', async functio
     body.zuccheri_g = parseFloat(document.getElementById('modificaZuccheri').value) || 0;
     const lattina_id = document.getElementById('modificaLattina')?.value;
     if (lattina_id) body.lattina_id = lattina_id;
+    body.ricercaEbay = document.getElementById('modificaRicercaEbay').value.trim();
+    const prezzo = document.getElementById('modificaPrezzoManuale').value.trim().replace(',', '.');
+    body.prezzoManuale = prezzo === '' ? null : parseFloat(prezzo);
   }
 
   try {
@@ -575,3 +581,71 @@ function logout() {
 }
 
 console.log('ADMIN.JS COMPLETE');
+// ===== VALORE EBAY =====
+const euro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' });
+
+async function caricaStatoEbay() {
+  const testo = document.getElementById('statoValoreEbay');
+  const bottone = document.getElementById('btnAggiornaPrezzi');
+  if (!testo) return;
+  try {
+    const res = await fetch(API_URL + '/valore/stato', { headers: { 'Authorization': 'Bearer ' + token } });
+    if (!res.ok) { testo.textContent = 'Stato non disponibile.'; return; }
+    const s = await res.json();
+    if (!s.configurato) {
+      testo.innerHTML = 'Non ancora attivo: su Render mancano <code>EBAY_CLIENT_ID</code> e <code>EBAY_CLIENT_SECRET</code>. Puoi comunque fissare un prezzo a mano nelle singole varianti.';
+      bottone.hidden = true;
+      return;
+    }
+    let riga = `Attivo su ${s.marketplace}: ${s.conPrezzo} varianti su ${s.variantiTotali} hanno un prezzo (si aggiornano ogni ${s.giorniValidita} giorni, di notte).`;
+    if (s.job.inCorso) riga += ` Aggiornamento in corso: ${s.job.aggiornate} fatte finora.`;
+    if (s.conErrore) riga += ` ${s.conErrore} con errori.`;
+    if (s.job.ultimoErrore) riga += ` Ultimo errore: ${s.job.ultimoErrore}`;
+    testo.textContent = riga;
+    bottone.hidden = false;
+    bottone.disabled = s.job.inCorso;
+    if (s.job.inCorso) setTimeout(caricaStatoEbay, 8000);
+  } catch {
+    testo.textContent = 'Stato non disponibile.';
+  }
+}
+
+async function aggiornaPrezziEbay() {
+  const res = await fetch(API_URL + '/valore/aggiorna', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+    body: JSON.stringify({})
+  });
+  const dati = await res.json().catch(() => ({}));
+  alert(res.ok ? 'Aggiornamento avviato: i prezzi arrivano nei prossimi minuti.' : (dati.errore || 'Errore'));
+  caricaStatoEbay();
+}
+
+// Salva prima la ricerca personalizzata, poi chiede subito il prezzo a eBay
+async function provaPrezzoEbay() {
+  const id = document.getElementById('modificaId').value;
+  const info = document.getElementById('infoPrezzoEbay');
+  info.textContent = 'Chiedo a eBay…';
+  try {
+    await fetch(API_URL + '/collezione/variante/' + id, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ ricercaEbay: document.getElementById('modificaRicercaEbay').value.trim() })
+    });
+    const res = await fetch(API_URL + '/valore/aggiorna', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ variante_id: id })
+    });
+    const dati = await res.json().catch(() => ({}));
+    if (!res.ok) { info.textContent = dati.errore || 'Errore'; return; }
+    const p = dati.prezzo;
+    info.textContent = typeof p.mediana === 'number'
+      ? `Ricerca "${p.ricerca}": ${euro.format(p.mediana)} (mediana di ${p.campioni} annunci su ${p.trovati}, da ${euro.format(p.minimo)} a ${euro.format(p.massimo)}).`
+      : `Ricerca "${p.ricerca}": nessun annuncio adatto (${p.trovati} trovati). Prova una ricerca diversa o fissa un prezzo.`;
+  } catch (e) {
+    info.textContent = 'Errore: ' + e.message;
+  }
+}
+
+if (ruolo === 'admin') caricaStatoEbay();

@@ -35,6 +35,11 @@
   </div>
 
   <div id="adminContent">
+    <div class="card" id="cardValoreEbay" style="margin-bottom: 1.25rem;">
+      <h3>Valore eBay</h3>
+      <p id="statoValoreEbay">Controllo…</p>
+      <button type="button" class="btn-small" id="btnAggiornaPrezzi" onclick="aggiornaPrezziEbay()" hidden>Aggiorna i prezzi adesso</button>
+    </div>
     <div class="admin-tabs">
       <button class="admin-tab active" onclick="mostraTab('aggiungi')">Aggiungi</button>
       <button class="admin-tab" onclick="mostraTab('gestisci')">Modifica ed elimina</button>
@@ -150,6 +155,12 @@
         <input type="number" id="modificaCaffeina" placeholder="Caffeina (mg)" min="0" step="1">
         <input type="number" id="modificaCalorie" placeholder="Calorie (kcal)" min="0" step="1">
         <input type="number" id="modificaZuccheri" placeholder="Zuccheri (g)" min="0" step="0.1">
+
+        <label style="margin-top: 12px; font-weight: 600;" for="modificaRicercaEbay">Valore eBay</label>
+        <input type="text" id="modificaRicercaEbay" maxlength="150" placeholder="Ricerca eBay (vuoto = automatica)">
+        <input type="number" id="modificaPrezzoManuale" min="0" step="0.01" placeholder="Prezzo fisso in € (vuoto = stima eBay)">
+        <p class="aiuto" id="infoPrezzoEbay" style="color: var(--ink-soft); font-size: .875rem;"></p>
+        <button type="button" class="btn-small" onclick="provaPrezzoEbay()">Ricalcola il prezzo da eBay</button>
       </div>
 
       <button type="submit">Salva Modifiche</button>

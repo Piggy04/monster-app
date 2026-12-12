@@ -63,6 +63,18 @@
       ]
     },
     {
+      "name": "Valore della collezione",
+      "short_name": "Valore",
+      "url": "/collezione.html#valore",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "Il tuo 2026",
       "short_name": "Il tuo 2026",
       "url": "/anno.html",
