@@ -2219,7 +2219,7 @@ body.con-sidebar {
   font-weight: 900;
   font-size: clamp(3.4rem, 8vw, 7rem);
   letter-spacing: -.02em;
-  line-height: .94;
+  line-height: 1;
   max-width: 9ch;
   animation: titolo-login 1s cubic-bezier(.2, .8, .2, 1) both;
 }
