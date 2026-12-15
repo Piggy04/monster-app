@@ -43,6 +43,32 @@ function applicaTema(tema) {
   }
 }
 
+// Ultimo punto toccato o cliccato: da lì parte il cerchio del nuovo tema
+let puntoTema = null;
+document.addEventListener('pointerdown', (e) => { puntoTema = { x: e.clientX, y: e.clientY }; }, { passive: true, capture: true });
+
+function applicaTemaConEffetto(tema) {
+  const calma = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const attuale = document.documentElement.getAttribute('data-theme');
+  if (!document.startViewTransition || calma || attuale === tema) {
+    applicaTema(tema);
+    return;
+  }
+  const x = puntoTema ? puntoTema.x : innerWidth / 2;
+  const y = puntoTema ? puntoTema.y : innerHeight / 2;
+  const raggio = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const radice = document.documentElement;
+  radice.classList.add('vt-tema');
+  const transizione = document.startViewTransition(() => applicaTema(tema));
+  transizione.ready.then(() => {
+    radice.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${raggio}px at ${x}px ${y}px)`] },
+      { duration: 600, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' }
+    );
+  }).catch(() => {});
+  transizione.finished.finally(() => radice.classList.remove('vt-tema'));
+}
+
 // Cambia tema
 async function cambiaTema(tema) {
   const token = localStorage.getItem('token');
@@ -52,8 +78,8 @@ async function cambiaTema(tema) {
     // ⚡ Salva subito in localStorage
     localStorage.setItem('tema', tema);
     
-    // Applica subito visivamente
-    applicaTema(tema);
+    // Applica subito visivamente (con il cerchio di colore, dove si può)
+    applicaTemaConEffetto(tema);
     
     // Aggiorna sul server
     const response = await fetch(`${API_URL}/auth/me/tema`, {

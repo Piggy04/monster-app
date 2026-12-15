@@ -43,9 +43,12 @@
   let pagina = location.pathname.split('/').pop() || 'collezione.html';
   if (!pagina.endsWith('.html')) pagina += '.html';
 
+  // Luce dietro la voce attiva: con le transizioni tra pagine scivola sulla nuova voce
+  const LUCE = '<span class="nav-luce" aria-hidden="true"></span>';
+
   const link = (v) => {
     const attivo = v.href === pagina || (v.anche || []).includes(pagina);
-    return `<a href="${v.href}"${v.id ? ` id="${v.id}"` : ''}${attivo ? ' class="active" aria-current="page"' : ''}>${icona(v.icona)}<span>${v.testo}</span></a>`;
+    return `<a href="${v.href}"${v.id ? ` id="${v.id}"` : ''}${attivo ? ' class="active" aria-current="page"' : ''}>${attivo ? LUCE : ''}${icona(v.icona)}<span>${v.testo}</span></a>`;
   };
 
   const isAdmin = localStorage.getItem('ruolo') === 'admin';
@@ -58,7 +61,7 @@
     </a>
     <nav aria-label="Navigazione principale">
       ${VOCI.map(link).join('')}
-      <a href="chi-siamo.html"${pagina === 'chi-siamo.html' ? ' class="active" aria-current="page"' : ''}>${icona('info')}<span>Chi siamo</span></a>
+      <a href="chi-siamo.html"${pagina === 'chi-siamo.html' ? ' class="active" aria-current="page"' : ''}>${pagina === 'chi-siamo.html' ? LUCE : ''}${icona('info')}<span>Chi siamo</span></a>
     </nav>
     <nav class="nav-admin" aria-label="Amministrazione"${isAdmin ? '' : ' hidden'}>
       <p class="nav-titolo">Amministrazione</p>

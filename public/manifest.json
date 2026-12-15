@@ -7,7 +7,7 @@
   "start_url": "/collezione.html",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#DDE1E6",
+  "background_color": "#E3E8EF",
   "theme_color": "#2443F5",
   "orientation": "portrait",
   "prefer_related_applications": false,

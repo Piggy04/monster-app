@@ -207,6 +207,11 @@ function mostraCollezione(dati) {
     return;
   }
 
+  // Solo al primo disegno della pagina i LED dei ripiani si accendono in sequenza
+  const primaVolta = !container.dataset.acceso;
+  container.dataset.acceso = '1';
+  let indiceVano = 0;
+
   dati.forEach(categoria => {
     const divCategoria = document.createElement('section');
     divCategoria.className = 'categoria';
@@ -224,7 +229,7 @@ function mostraCollezione(dati) {
       const htmlVarianti = lattina.varianti.map(variante => htmlVariante(variante)).join('');
 
       htmlLattine += `
-        <div class="lattina ${nPossedute === lattina.varianti.length ? 'lattina-completa' : ''}">
+        <div class="lattina ${nPossedute === lattina.varianti.length ? 'lattina-completa' : ''}" style="--i:${Math.min(indiceVano++, 10)}">
           <div class="lattina-testa">
             <h3>${escapeHtml(lattina.nome)}</h3>
             <span class="lattina-conteggio">${nPossedute}/${lattina.varianti.length}</span>
@@ -254,7 +259,42 @@ function mostraCollezione(dati) {
 
     container.appendChild(divCategoria);
   });
+
+  if (primaVolta) {
+    container.classList.add('accensione');
+    setTimeout(() => container.classList.remove('accensione'), 2400);
+  }
 }
+
+// Lattine possedute che seguono il puntatore (solo mouse, niente se l'utente riduce le animazioni)
+(function inclinaLattine() {
+  const puoi = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const calma = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let attiva = null;
+  let frame = 0;
+
+  const azzera = () => {
+    if (attiva) { attiva.style.removeProperty('--rx'); attiva.style.removeProperty('--ry'); }
+    attiva = null;
+  };
+
+  document.addEventListener('pointermove', (e) => {
+    if (!puoi.matches || calma.matches || e.pointerType !== 'mouse') return;
+    const box = e.target.closest?.('.variante-posseduta .variante-immagine');
+    const img = box && box.querySelector('.variante-img, .variante-img-placeholder');
+    if (img !== attiva) azzera();
+    if (!img) return;
+    attiva = img;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const r = box.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      img.style.setProperty('--ry', `${(x * 24).toFixed(1)}deg`);
+      img.style.setProperty('--rx', `${(-y * 12).toFixed(1)}deg`);
+    });
+  }, { passive: true });
+})();
 
 // Una lattina sullo scaffale: a colori se la possiedi, sagoma tratteggiata se manca
 function htmlVariante(variante) {
@@ -470,11 +510,29 @@ function mostraContatore(stats) {
   tacche.innerHTML = `<span class="contatore-riempimento" style="width:${perc}%"></span>`;
   tacche.dataset.perc = `${perc}%`;
 
-  document.getElementById('contatoreVarianti').textContent = possedute;
+  contaFinoA(document.getElementById('contatoreVarianti'), possedute);
   document.getElementById('contatoreTotale').textContent = totali;
   document.getElementById('contatoreMostri').textContent =
     `${stats.mostriPosseduti || 0} mostri su ${stats.mostriTotali || 0}`;
   box.hidden = false;
+}
+
+// Il numero sale fino al valore nuovo (subito, se l'utente riduce le animazioni)
+function contaFinoA(el, arrivo) {
+  const partenza = Number(el.textContent) || 0;
+  if (partenza === arrivo || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.textContent = arrivo;
+    return;
+  }
+  const durata = Math.min(900, 250 + Math.abs(arrivo - partenza) * 25);
+  const inizio = performance.now();
+  const passo = (ora) => {
+    const t = Math.min(1, (ora - inizio) / durata);
+    const facile = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.round(partenza + (arrivo - partenza) * facile);
+    if (t < 1) requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
 }
 
 // Salva lo stato aggiornato nella cache locale, così ricaricando la pagina

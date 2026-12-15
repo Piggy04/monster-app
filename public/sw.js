@@ -1,5 +1,5 @@
 // Cambia la versione per scartare la cache vecchia dopo un aggiornamento
-const CACHE_NAME = 'sw-archive-v13';
+const CACHE_NAME = 'sw-archive-v14';
 const urlsToCache = [
   '/',
   '/index.html',
@@ -35,8 +35,7 @@ const urlsToCache = [
   '/fonts/barlow-latin-500-normal.woff2',
   '/fonts/barlow-latin-600-normal.woff2',
   '/fonts/barlow-latin-700-normal.woff2',
-  '/fonts/barlow-condensed-latin-700-normal.woff2',
-  '/fonts/barlow-condensed-latin-800-normal.woff2'
+  '/fonts/anybody-latin-wdth-normal.woff2'
 ];
 
 // Installazione: salva i file per l'uso offline (un file mancante non blocca tutto)

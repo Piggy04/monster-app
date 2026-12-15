@@ -1,67 +1,85 @@
 /* =========================================================================
-   SW Archive: la vetrina del collezionista
+   SW Archive: la vetrina refrigerata
+   Il sito è un frigo da collezionista visto di notte: scaffali di vetro con
+   la striscia LED sul bordo, lattine che si "accendono" quando le possiedi.
    Un solo foglio di stile per tutte le pagine.
    ========================================================================= */
 
-/* ----- Font (self-hosted, licenza OFL in /fonts/OFL.txt) ----- */
+/* ----- Font (self-hosted, licenza OFL in /fonts/OFL.txt) -----
+   Barlow per i testi, Anybody (variabile in larghezza) per titoli e numeri. */
 @font-face { font-family: 'Barlow'; font-weight: 400; font-style: normal; font-display: swap; src: url('fonts/barlow-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Barlow'; font-weight: 500; font-style: normal; font-display: swap; src: url('fonts/barlow-latin-500-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Barlow'; font-weight: 600; font-style: normal; font-display: swap; src: url('fonts/barlow-latin-600-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Barlow'; font-weight: 700; font-style: normal; font-display: swap; src: url('fonts/barlow-latin-700-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Barlow Condensed'; font-weight: 700; font-style: normal; font-display: swap; src: url('fonts/barlow-condensed-latin-700-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Barlow Condensed'; font-weight: 800; font-style: normal; font-display: swap; src: url('fonts/barlow-condensed-latin-800-normal.woff2') format('woff2'); }
+@font-face {
+  font-family: 'Anybody';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  src: url('fonts/anybody-latin-wdth-normal.woff2') format('woff2-variations'), url('fonts/anybody-latin-wdth-normal.woff2') format('woff2');
+}
 
 /* ----- Temi -----
    Ogni tema definisce gli stessi token; i nomi dei temi (light, dark, green,
-   purple) restano quelli salvati sul server. */
+   purple) restano quelli salvati sul server. --glow è il colore dei LED in
+   formato "r, g, b" per poterlo usare con la trasparenza. */
 :root,
 [data-theme="light"] {
-  /* Alluminio */
-  --bg: #DDE1E6;
-  --surface: #F3F5F7;
-  --surface-2: #E8EBEF;
-  --ink: #1A2233;
-  --ink-soft: #4E5A6E;
-  --line: #B8C0CB;
+  /* Alluminio: brina e cobalto */
+  --bg: #E3E8EF;
+  --surface: #F8FAFD;
+  --surface-2: #EAEEF4;
+  --ink: #0E1730;
+  --ink-soft: #4A5671;
+  --line: #BCC5D2;
   --accent: #2443F5;
   --accent-ink: #FFFFFF;
-  --accent-soft: #DCE2FF;
+  --accent-soft: #DDE3FF;
   --signal: #D2470C;
   --signal-soft: #FFE3D6;
   --danger: #C8102E;
   --danger-soft: #FBE1E5;
   --ok: #12805C;
   --ok-soft: #D9F1E7;
-  --rail: #1A2233;
-  --rail-ink: #C3CCDA;
-  --rail-hover: #263049;
+  --rail: #0D1426;
+  --rail-ink: #AEB9CC;
+  --rail-hover: #1A2440;
+  --glow: 36, 67, 245;
+  --vano-top: #FFFFFF;
+  --vano-bottom: #EEF2F8;
+  --vetro: rgba(255, 255, 255, .85);
   --shelf-top: #FFFFFF;
   --shelf-bottom: #AEB7C3;
   --shelf-edge: #8692A3;
-  --shadow-ink: 26, 34, 51;
+  --shadow-ink: 14, 23, 48;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  /* Notte */
-  --bg: #121826;
-  --surface: #1B2333;
-  --surface-2: #232D40;
-  --ink: #E6EBF2;
-  --ink-soft: #9AA6B8;
-  --line: #34405A;
+  /* Notte: il frigo al buio */
+  --bg: #0B101C;
+  --surface: #131A2A;
+  --surface-2: #1B2437;
+  --ink: #E8EDF5;
+  --ink-soft: #94A1B6;
+  --line: #2C3850;
   --accent: #7C8FFF;
   --accent-ink: #0E1430;
-  --accent-soft: #263063;
+  --accent-soft: #232D60;
   --signal: #FF8A55;
   --signal-soft: #3D2419;
   --danger: #FF6B7F;
   --danger-soft: #3D1A22;
   --ok: #4CD69A;
   --ok-soft: #17352A;
-  --rail: #0B0F18;
-  --rail-ink: #9AA6B8;
-  --rail-hover: #1B2333;
+  --rail: #070B14;
+  --rail-ink: #94A1B6;
+  --rail-hover: #161E30;
+  --glow: 124, 143, 255;
+  --vano-top: #1A2336;
+  --vano-bottom: #0F1522;
+  --vetro: rgba(170, 190, 255, .22);
   --shelf-top: #5A6680;
   --shelf-bottom: #2A3347;
   --shelf-edge: #0B0F18;
@@ -72,7 +90,7 @@
 [data-theme="green"] {
   /* Menta */
   --bg: #D3E4DA;
-  --surface: #F1F7F3;
+  --surface: #F3F9F5;
   --surface-2: #E2EEE7;
   --ink: #0F2E1F;
   --ink-soft: #42604F;
@@ -86,9 +104,13 @@
   --danger-soft: #F8E0E3;
   --ok: #0B7A45;
   --ok-soft: #CDEBDA;
-  --rail: #0F2E1F;
+  --rail: #0B2619;
   --rail-ink: #B5CEC0;
-  --rail-hover: #1B4430;
+  --rail-hover: #17402C;
+  --glow: 18, 160, 90;
+  --vano-top: #FFFFFF;
+  --vano-bottom: #EAF4EE;
+  --vetro: rgba(255, 255, 255, .85);
   --shelf-top: #FFFFFF;
   --shelf-bottom: #9EBBAA;
   --shelf-edge: #6F9180;
@@ -99,7 +121,7 @@
 [data-theme="purple"] {
   /* Ultra */
   --bg: #DDD6EB;
-  --surface: #F6F3FB;
+  --surface: #F8F5FC;
   --surface-2: #EBE5F5;
   --ink: #24163D;
   --ink-soft: #5D4F78;
@@ -113,9 +135,13 @@
   --danger-soft: #FBE0E4;
   --ok: #12805C;
   --ok-soft: #D9F1E7;
-  --rail: #24163D;
+  --rail: #1C1032;
   --rail-ink: #CBBEE3;
-  --rail-hover: #34245A;
+  --rail-hover: #2E1F50;
+  --glow: 130, 70, 240;
+  --vano-top: #FFFFFF;
+  --vano-bottom: #F0EBF8;
+  --vetro: rgba(255, 255, 255, .85);
   --shelf-top: #FFFFFF;
   --shelf-bottom: #B3A6CF;
   --shelf-edge: #8676A6;
@@ -125,7 +151,7 @@
 
 :root {
   --font: 'Barlow', 'Segoe UI', system-ui, sans-serif;
-  --font-display: 'Barlow Condensed', 'Arial Narrow', 'Barlow', sans-serif;
+  --font-display: 'Anybody', 'Arial Narrow', 'Barlow', sans-serif;
   --r-panel: 16px;
   --r-control: 10px;
   --r-pill: 999px;
@@ -161,12 +187,13 @@ body {
 h1, h2, h3, h4 {
   font-family: var(--font-display);
   font-weight: 700;
+  font-stretch: 72%;
   line-height: 1.05;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.01em;
   color: var(--ink);
 }
 
-h1 { font-size: clamp(2.5rem, 4.6vw, 3.75rem); font-weight: 800; line-height: .95; }
+h1 { font-size: clamp(2.4rem, 4.6vw, 3.75rem); font-weight: 850; font-stretch: 84%; line-height: .95; letter-spacing: -0.02em; }
 h2 { font-size: 1.75rem; }
 h3 { font-size: 1.25rem; }
 h4 { font-size: 1.0625rem; }
@@ -1892,3 +1919,411 @@ body.con-sidebar { padding-left: var(--sidebar-w); }
   color: var(--ink);
 }
 .scorciatoie-chiudi { margin-top: 1.1rem; width: 100%; padding: .7rem; border: none; border-radius: var(--r-control); background: var(--accent); color: var(--accent-ink); font: 600 1rem var(--font); cursor: pointer; }
+
+/* =========================================================================
+   Vetrina refrigerata (dic 2026)
+   Strato finale del design: frigo, LED, transizioni.
+   ========================================================================= */
+
+/* Anybody è variabile in larghezza: di base la usiamo semi-stretta
+   (Barlow ha una sola larghezza e non ne risente). */
+body { font-stretch: 76%; }
+:is(h1, h2, h3, h4) { text-wrap: balance; }
+
+/* Sfondo: una leggera brina in alto, ferma (niente animazioni continue) */
+body.con-sidebar {
+  background:
+    radial-gradient(120% 60% at 70% -10%, rgba(var(--glow), .10), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* ----- Menu laterale: lo chassis del frigo con la striscia LED ----- */
+.sidebar {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .035), transparent 30%),
+    var(--rail);
+  border-right: 0;
+}
+.sidebar::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--sidebar-w) - 1px);
+  width: 1px;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(var(--glow), .9) 18%, rgba(var(--glow), .9) 82%, transparent);
+  box-shadow: 0 0 12px 1px rgba(var(--glow), .55);
+}
+
+.brand-text { font-stretch: 112%; font-weight: 800; font-size: 1.35rem; letter-spacing: -.01em; }
+.brand-can { box-shadow: 0 0 14px rgba(var(--glow), .7); }
+
+.sidebar nav a {
+  position: relative;
+  isolation: isolate;
+}
+.sidebar nav a:hover { background: rgba(255, 255, 255, .05); }
+.sidebar nav a.active {
+  background: transparent;
+  color: #fff;
+}
+/* La "luce" dietro la voce attiva: scivola da una voce all'altra cambiando pagina */
+.nav-luce {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--r-control);
+  background: linear-gradient(90deg, rgba(var(--glow), .42), rgba(var(--glow), .14));
+  box-shadow: inset 3px 0 0 rgb(var(--glow)), 0 0 18px -4px rgba(var(--glow), .7);
+  view-transition-name: nav-luce;
+}
+.sidebar nav a.active .nav-icon { filter: drop-shadow(0 0 6px rgba(var(--glow), .9)); }
+
+.theme-btn.active { box-shadow: 0 0 0 2px var(--rail), 0 0 0 4px rgba(255, 255, 255, .55), 0 0 14px rgba(var(--glow), .8); }
+
+/* ----- Intestazione ----- */
+.header h1 { font-size: clamp(2.6rem, 5.4vw, 4.25rem); }
+
+.contatore-numeri strong {
+  font-stretch: 70%;
+  font-weight: 850;
+  font-size: 3.75rem;
+  letter-spacing: -.03em;
+}
+.contatore-tacche { height: 6px; background: var(--surface-2); }
+.contatore-tacche .contatore-riempimento {
+  background: rgb(var(--glow));
+  box-shadow: 0 0 10px rgba(var(--glow), .65);
+}
+
+/* ----- Pannelli: superfici con il filo di luce del vetro ----- */
+.card, .settings-section, .chi-siamo-section, .access-denied-box,
+.amici-list, .gestione-container, .tabella-utenti, .bevuta-card, .valore-card, .anno-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .6),
+    0 1px 2px rgba(var(--shadow-ink), .06),
+    0 10px 30px -18px rgba(var(--shadow-ink), .35);
+}
+[data-theme="dark"] :is(.card, .settings-section, .chi-siamo-section, .access-denied-box,
+.amici-list, .gestione-container, .tabella-utenti, .bevuta-card, .valore-card, .anno-card) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 10px 30px -18px rgba(0, 0, 0, .8);
+}
+.valore-card { border-color: transparent; }
+.valore-totale { font-stretch: 70%; font-size: 3rem; letter-spacing: -.02em; }
+
+/* Pulsante principale: si "accende" un po' al passaggio */
+.btn-primary, .btn-large, .main-content form button[type="submit"], .modal-content form button[type="submit"],
+.upload-form button, .form-auth button, .btn-accept, .btn-add-friend {
+  box-shadow: 0 6px 16px -8px rgba(var(--glow), .8);
+  transition: background-color .15s, box-shadow .2s, transform .1s;
+}
+:is(.btn-primary, .btn-large, .main-content form button[type="submit"], .modal-content form button[type="submit"],
+.upload-form button, .form-auth button, .btn-accept, .btn-add-friend):hover {
+  box-shadow: 0 8px 22px -6px rgba(var(--glow), .9);
+}
+
+/* Chip categorie: quella scelta si illumina */
+.categoria-checkbox label { transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s; }
+.categoria-checkbox input:checked + label {
+  background: rgb(var(--glow));
+  border-color: rgb(var(--glow));
+  color: #fff;
+  box-shadow: 0 0 16px -2px rgba(var(--glow), .7);
+}
+[data-theme="dark"] .categoria-checkbox input:checked + label { color: var(--accent-ink); }
+
+/* =========================================================================
+   Collezione: categorie e vani del frigo
+   ========================================================================= */
+.categoria { border-top: 0; }
+.categoria-header { padding-top: 0; }
+.categoria-header h2 {
+  font-stretch: 118%;
+  font-weight: 800;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  letter-spacing: -.025em;
+}
+.categoria-count { font-stretch: 70%; font-weight: 800; font-size: 1.4rem; }
+
+/* La barra della categoria è la striscia LED del ripiano */
+.categoria-barra { height: 3px; background: color-mix(in srgb, var(--line) 60%, transparent); overflow: visible; }
+.categoria-barra span {
+  background: rgb(var(--glow));
+  box-shadow: 0 0 10px 1px rgba(var(--glow), .7);
+}
+.categoria-completa .categoria-barra span { box-shadow: 0 0 10px 1px color-mix(in srgb, var(--ok) 70%, transparent); }
+
+/* Vano: l'interno buio del frigo, illuminato dall'alto, in tutti i temi.
+   I token ridefiniti qui valgono solo dentro il vano. */
+.lattina {
+  --ink: #EAF0F8;
+  --ink-soft: #9BA8BE;
+  --line: #3A4762;
+  --surface: #151D30;
+  --surface-2: #1F2A42;
+  --vetro: rgba(180, 200, 255, .26);
+  --shadow-ink: 0, 0, 0;
+  position: relative;
+  overflow: hidden;
+  color: var(--ink);
+  background:
+    radial-gradient(90% 70% at 50% 0%, rgba(var(--glow), .22), transparent 70%),
+    linear-gradient(180deg, #172036, #0A0F1C);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .08),
+    inset 0 0 0 1px rgba(255, 255, 255, .05),
+    0 18px 36px -22px rgba(var(--shadow-ink), .9);
+}
+.lattina h3 { color: var(--ink); }
+.lattina-completa .lattina-conteggio { color: #4CD69A; }
+.lattina .variante:not(.variante-posseduta) .variante-img { opacity: .22; filter: grayscale(1) brightness(1.6) contrast(.6) blur(.4px); }
+.lattina .stato-toggle .switch input:checked + .slider { background: #FF8A55; }
+.lattina .stato-toggle:has(input:checked) .stato-label { color: #FF8A55; }
+.lattina .chip-valore { background: rgba(76, 214, 154, .14); color: #4CD69A; }
+.lattina .variante:not(.variante-posseduta) .chip-valore { border-color: var(--line); color: var(--ink-soft); background: transparent; }
+.lattina::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 12%; right: 12%;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(var(--glow), .55);
+  box-shadow: 0 0 22px 6px rgba(var(--glow), .18);
+  pointer-events: none;
+}
+.lattina-testa h3 { font-stretch: 80%; font-weight: 750; }
+.lattina-conteggio { font-stretch: 70%; font-weight: 800; }
+
+/* Il ripiano di vetro... */
+.varianti-shelf::before {
+  height: 9px;
+  background: linear-gradient(180deg, var(--vetro), rgba(255, 255, 255, .08));
+  border-bottom: 0;
+  border-top: 1px solid rgba(255, 255, 255, .95);
+  box-shadow: 0 14px 18px -12px rgba(var(--shadow-ink), .45);
+}
+/* ...con il LED sul bordo */
+.varianti-shelf::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(var(--alto) + 9px);
+  height: 2px;
+  background: rgb(var(--glow));
+  box-shadow: 0 0 8px 1px rgba(var(--glow), .85), 0 0 26px 4px rgba(var(--glow), .3);
+  pointer-events: none;
+}
+.varianti-shelf::before { border-top-color: rgba(200, 215, 255, .4); }
+
+/* Pozza di luce sotto le lattine che possiedi */
+.variante-immagine::after {
+  content: '';
+  position: absolute;
+  left: 8%; right: 8%;
+  bottom: -6px;
+  height: 26px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--glow), .55), transparent);
+  opacity: 0;
+  transition: opacity .3s;
+  pointer-events: none;
+}
+.variante-posseduta .variante-immagine::after { opacity: .75; }
+
+/* Lattina posseduta: si solleva e ruota un po' seguendo il puntatore (solo con mouse) */
+.variante-img, .variante-img-placeholder {
+  transform: perspective(520px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--su, 0px));
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1), filter .25s, opacity .25s;
+  will-change: auto;
+}
+@media (hover: hover) and (pointer: fine) {
+  .variante-posseduta:hover .variante-img,
+  .variante-posseduta:hover .variante-img-placeholder { --su: -8px; }
+  .variante-posseduta:hover .variante-immagine::after { opacity: 1; transform: scaleX(.8); }
+  .variante-posseduta:hover .variante-img { filter: drop-shadow(0 14px 10px rgba(var(--shadow-ink), .28)) drop-shadow(0 0 14px rgba(var(--glow), .35)); }
+}
+
+
+/* "Ce l'ho" spuntato: chip illuminato */
+.chip-possesso input:checked + span {
+  background: rgb(var(--glow));
+  border-color: rgb(var(--glow));
+  color: #fff;
+  box-shadow: 0 0 14px -3px rgba(var(--glow), .9);
+}
+[data-theme="dark"] .chip-possesso input:checked + span { color: var(--accent-ink); }
+.chip-possesso input:checked + span { animation: chip-ok .35s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes chip-ok { 40% { transform: scale(1.12); } }
+.chip-possesso input:not(:checked) + span { animation: none; }
+
+/* Appena aggiunta: cade sul ripiano e la luce sotto si accende come un neon */
+.variante.appena-aggiunta .variante-immagine::after { animation: neon .8s steps(1, end) both; }
+@keyframes neon {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  20% { opacity: .1; }
+  32% { opacity: .9; }
+  40% { opacity: .25; }
+  55%, 100% { opacity: .75; }
+}
+
+/* All'apertura della pagina i LED dei ripiani si accendono uno dopo l'altro */
+.accensione .varianti-shelf::after,
+.accensione .lattina::before {
+  animation: neon-led .9s steps(1, end) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 150ms);
+}
+@keyframes neon-led {
+  0% { opacity: 0; }
+  10% { opacity: .9; }
+  18% { opacity: .1; }
+  30% { opacity: 1; }
+  38% { opacity: .3; }
+  50%, 100% { opacity: 1; }
+}
+
+/* Il titolo si "allarga" una volta sola, all'apertura */
+@keyframes titolo-apre {
+  from { font-stretch: 50%; letter-spacing: .02em; opacity: 0; }
+  to { font-stretch: 84%; letter-spacing: -.02em; opacity: 1; }
+}
+.main-content > .header h1,
+.main-content > .header > div > h1 { animation: titolo-apre .8s cubic-bezier(.2, .8, .2, 1) both; }
+
+/* "Prossima caccia": la lattina scelta lampeggia in arancione */
+.variante.in-caccia { outline: 0; animation: none; }
+.variante.in-caccia .variante-immagine::after {
+  opacity: 1;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--signal) 80%, transparent), transparent);
+  animation: caccia-luce 1s ease-in-out 4;
+}
+.variante.in-caccia .variante-img { opacity: .9; filter: none; --su: -10px; }
+@keyframes caccia-luce { 50% { opacity: .2; } }
+
+/* =========================================================================
+   Login: il frigo acceso con le bollicine
+   ========================================================================= */
+.login-vetrina {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(90% 55% at 50% 0%, rgba(var(--glow), .35), transparent 70%),
+    linear-gradient(180deg, #0B1222, #060A14);
+}
+.login-marchio { font-stretch: 112%; font-size: 1.5rem; }
+.login-titolo {
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: clamp(3.4rem, 8vw, 7rem);
+  letter-spacing: -.02em;
+  line-height: .94;
+  max-width: 9ch;
+  animation: titolo-login 1s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes titolo-login {
+  from { font-stretch: 50%; opacity: 0; transform: translateY(12px); }
+}
+
+.login-scaffale::after {
+  height: 6px;
+  bottom: -6px;
+  background: linear-gradient(180deg, rgba(200, 215, 255, .55), rgba(200, 215, 255, .08));
+  border-top: 1px solid rgba(255, 255, 255, .8);
+  box-shadow: 0 2px 0 rgb(var(--glow)), 0 0 18px 3px rgba(var(--glow), .7);
+  animation: neon-led 1s steps(1, end) .9s both;
+}
+.login-scaffale .can {
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .5));
+  animation: lattina-giu .6s cubic-bezier(.3, 1.5, .5, 1) both;
+  animation-delay: calc(var(--n, 0) * 70ms + 250ms);
+}
+.login-scaffale .can:not(.vuota)::after { box-shadow: 0 6px 18px 4px color-mix(in srgb, var(--c) 60%, transparent); }
+@keyframes lattina-giu {
+  from { transform: translateY(-40px); opacity: 0; }
+}
+
+/* Bollicine: poche, piccole, solo transform/opacity */
+.bolle { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.bolle span {
+  position: absolute;
+  bottom: -12px;
+  left: var(--x);
+  width: var(--s, 6px);
+  height: var(--s, 6px);
+  border-radius: 50%;
+  border: 1px solid rgba(190, 210, 255, .55);
+  background: rgba(190, 210, 255, .08);
+  animation: bolla var(--d, 9s) linear var(--r, 0s) infinite;
+  opacity: 0;
+}
+@keyframes bolla {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  10% { opacity: .8; }
+  50% { transform: translate3d(8px, -50vh, 0); }
+  90% { opacity: .6; }
+  100% { transform: translate3d(-6px, -100vh, 0); opacity: 0; }
+}
+
+.login-form h1 { font-stretch: 80%; font-size: 2.75rem; letter-spacing: -.01em; }
+
+/* =========================================================================
+   Etichetta "bevute", resoconto e numeri grandi
+   ========================================================================= */
+.etichetta-titolo { font-stretch: 70%; font-weight: 900; font-size: 2.25rem; letter-spacing: -.02em; }
+.stat-card-bevuta.principale .stat-value { font-stretch: 66%; font-weight: 900; font-size: 3rem; }
+.conteggio-badge, .stat-big .numero, .stat-card-amico .stat-value { font-stretch: 66%; font-weight: 900; }
+.anno-grande { font-stretch: 66%; font-weight: 900; letter-spacing: -.02em; }
+.anno-hero {
+  background:
+    radial-gradient(80% 90% at 85% 0%, rgba(var(--glow), .45), transparent 65%),
+    var(--rail);
+}
+
+/* =========================================================================
+   Transizioni tra le pagine (View Transitions, Chrome/Edge/Safari recenti;
+   gli altri browser cambiano pagina come sempre)
+   ========================================================================= */
+@view-transition { navigation: auto; }
+
+.sidebar { view-transition-name: rail; }
+.topbar { view-transition-name: topbar; }
+
+::view-transition-group(rail),
+::view-transition-group(topbar) { animation-duration: 0s; }
+
+::view-transition-old(root) { animation: vt-esce .16s cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(root) { animation: vt-entra .38s cubic-bezier(.2, .8, .2, 1) both; }
+::view-transition-group(nav-luce) { animation-duration: .38s; animation-timing-function: cubic-bezier(.3, 1.3, .5, 1); }
+
+@keyframes vt-esce { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes vt-entra { from { opacity: 0; transform: translateY(18px); } }
+
+/* Cambio tema: il nuovo colore si allarga a cerchio dal pulsante (vedi theme.js) */
+html.vt-tema .sidebar,
+html.vt-tema .topbar,
+html.vt-tema .nav-luce { view-transition-name: none; }
+html.vt-tema::view-transition-old(root),
+html.vt-tema::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+@media (max-width: 900px) {
+  .sidebar::after { display: none; }
+  .topbar {
+    background: color-mix(in srgb, var(--rail) 92%, transparent);
+    box-shadow: 0 1px 0 rgba(var(--glow), .7), 0 0 16px rgba(var(--glow), .35);
+  }
+  @supports (backdrop-filter: blur(1px)) {
+    .topbar { background: color-mix(in srgb, var(--rail) 80%, transparent); backdrop-filter: blur(12px) saturate(1.4); }
+  }
+  .sidebar.open { box-shadow: 1px 0 0 rgba(var(--glow), .6), 0 0 30px rgba(var(--glow), .25); }
+  .categoria-header h2 { font-stretch: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .bolle { display: none; }
+  .variante-img, .variante-img-placeholder { transform: none !important; }
+}
+.lattina .variante-posseduta .variante-stato-amico { color: color-mix(in srgb, rgb(var(--glow)) 50%, #fff); }
